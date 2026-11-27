@@ -1,0 +1,61 @@
+package com.golnaz.fridgelist.data.api
+
+import com.golnaz.fridgelist.domain.model.ProductInfo
+import io.ktor.client.*
+import io.ktor.client.call.*
+import io.ktor.client.plugins.contentnegotiation.*
+import io.ktor.client.request.*
+import io.ktor.serialization.kotlinx.json.*
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+class OpenFoodFactsApi(httpClient: HttpClient? = null) {
+    private val client = httpClient ?: HttpClient {
+        install(ContentNegotiation) {
+            json(Json { ignoreUnknownKeys = true })
+        }
+    }
+
+    suspend fun fetchProduct(barcode: String): ProductInfo? {
+        return try {
+            val response: OFFResponse = client
+                .get("https://world.openfoodfacts.org/api/v2/product/$barcode")
+                .body()
+            if (response.status == 1 && response.product != null) {
+                val p = response.product
+                ProductInfo(
+                    name = p.productName?.takeIf { it.isNotBlank() },
+                    caloriesPer100g = p.nutriments?.caloriesPer100g,
+                    proteinPer100g = p.nutriments?.proteinPer100g,
+                    carbsPer100g = p.nutriments?.carbsPer100g,
+                    fatPer100g = p.nutriments?.fatPer100g,
+                    categoryTags = p.categoryTags,
+                )
+            } else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+}
+
+@Serializable
+internal data class OFFResponse(
+    val status: Int = 0,
+    val product: OFFProduct? = null,
+)
+
+@Serializable
+internal data class OFFProduct(
+    @SerialName("product_name") val productName: String? = null,
+    val nutriments: OFFNutriments? = null,
+    @SerialName("categories_tags") val categoryTags: List<String> = emptyList(),
+)
+
+@Serializable
+internal data class OFFNutriments(
+    @SerialName("energy-kcal_100g") val caloriesPer100g: Double? = null,
+    @SerialName("proteins_100g") val proteinPer100g: Double? = null,
+    @SerialName("carbohydrates_100g") val carbsPer100g: Double? = null,
+    @SerialName("fat_100g") val fatPer100g: Double? = null,
+)

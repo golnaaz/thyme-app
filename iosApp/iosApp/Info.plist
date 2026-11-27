@@ -4,5 +4,7 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Thyme benötigt die Kamera, um Barcodes von Lebensmitteln zu scannen.</string>
 </dict>
 </plist>

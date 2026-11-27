@@ -11,10 +11,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.golnaz.fridgelist.data.FridgeItemViewModel
 
 @Composable
-fun FridgeScreen() {
+fun FridgeScreen(onAddItem: () -> Unit = {}) {
     val viewModel: FridgeItemViewModel = viewModel()
     val items by viewModel.fridgeItems.collectAsState()
 
@@ -35,7 +34,7 @@ fun FridgeScreen() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = { /* ticket #3 */ }) {
+            Button(onClick = onAddItem) {
                 Text("Artikel hinzufügen")
             }
         }
