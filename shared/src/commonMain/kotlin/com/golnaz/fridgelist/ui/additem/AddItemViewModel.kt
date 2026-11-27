@@ -37,7 +37,11 @@ class AddItemViewModel(private val barcode: String) : ViewModel() {
     val uiState: StateFlow<AddItemUiState> = _uiState.asStateFlow()
 
     init {
-        fetchProduct()
+        if (barcode.isNotBlank()) fetchProduct()
+        else _uiState.value = AddItemUiState.Confirming(
+            barcode = "", name = "", expiryDate = null,
+            calories = null, protein = null, carbs = null, fat = null,
+        )
     }
 
     private fun fetchProduct() = viewModelScope.launch {

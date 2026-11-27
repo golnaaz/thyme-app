@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.golnaz.fridgelist.ui.additem.AddItemConfirmScreen
 import com.golnaz.fridgelist.ui.additem.BarcodeScanScreen
+import com.golnaz.fridgelist.ui.additem.NameSearchScreen
 import com.golnaz.fridgelist.ui.fridge.FridgeScreen
 import com.golnaz.fridgelist.ui.recipes.RecipesScreen
 import com.golnaz.fridgelist.ui.settings.SettingsScreen
@@ -20,7 +21,10 @@ import com.golnaz.fridgelist.ui.shopping.ShoppingListScreen
 private sealed class AppScreen {
     object Main : AppScreen()
     object BarcodeScanner : AppScreen()
-    data class AddItemConfirm(val barcode: String) : AppScreen()
+    object NameSearch : AppScreen()
+    data class AddItemConfirm(val barcode: String, val backTo: BackTarget) : AppScreen()
+
+    enum class BackTarget { BarcodeScanner, NameSearch, Main }
 }
 
 @Composable
@@ -30,23 +34,51 @@ fun App() {
 
         when (val current = screen) {
             is AppScreen.BarcodeScanner -> BarcodeScanScreen(
-                onBarcodeScanned = { barcode -> screen = AppScreen.AddItemConfirm(barcode) },
+                onBarcodeScanned = { barcode ->
+                    screen = AppScreen.AddItemConfirm(barcode, AppScreen.BackTarget.BarcodeScanner)
+                },
                 onBack = { screen = AppScreen.Main },
             )
+
+            is AppScreen.NameSearch -> NameSearchScreen(
+                onProductSelected = { barcode ->
+                    screen = AppScreen.AddItemConfirm(barcode, AppScreen.BackTarget.NameSearch)
+                },
+                onManualEntry = {
+                    screen = AppScreen.AddItemConfirm("", AppScreen.BackTarget.NameSearch)
+                },
+                onBack = { screen = AppScreen.Main },
+            )
+
             is AppScreen.AddItemConfirm -> AddItemConfirmScreen(
                 barcode = current.barcode,
                 onSaved = { screen = AppScreen.Main },
-                onBack = { screen = AppScreen.BarcodeScanner },
+                onBack = {
+                    screen = when (current.backTo) {
+                        AppScreen.BackTarget.BarcodeScanner -> AppScreen.BarcodeScanner
+                        AppScreen.BackTarget.NameSearch -> AppScreen.NameSearch
+                        AppScreen.BackTarget.Main -> AppScreen.Main
+                    }
+                },
             )
+
             is AppScreen.Main -> MainTabs(
-                onAddItem = { screen = AppScreen.BarcodeScanner },
+                onAddByBarcode = { screen = AppScreen.BarcodeScanner },
+                onAddByName = { screen = AppScreen.NameSearch },
+                onAddManually = {
+                    screen = AppScreen.AddItemConfirm("", AppScreen.BackTarget.Main)
+                },
             )
         }
     }
 }
 
 @Composable
-private fun MainTabs(onAddItem: () -> Unit) {
+private fun MainTabs(
+    onAddByBarcode: () -> Unit,
+    onAddByName: () -> Unit,
+    onAddManually: () -> Unit,
+) {
     var selectedTab by remember { mutableIntStateOf(0) }
 
     Scaffold(
@@ -81,7 +113,11 @@ private fun MainTabs(onAddItem: () -> Unit) {
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
             when (selectedTab) {
-                0 -> FridgeScreen(onAddItem = onAddItem)
+                0 -> FridgeScreen(
+                    onAddByBarcode = onAddByBarcode,
+                    onAddByName = onAddByName,
+                    onAddManually = onAddManually,
+                )
                 1 -> RecipesScreen()
                 2 -> ShoppingListScreen()
                 3 -> SettingsScreen()

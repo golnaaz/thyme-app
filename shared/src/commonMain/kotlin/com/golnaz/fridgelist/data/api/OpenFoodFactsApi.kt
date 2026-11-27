@@ -1,6 +1,7 @@
 package com.golnaz.fridgelist.data.api
 
 import com.golnaz.fridgelist.domain.model.ProductInfo
+import com.golnaz.fridgelist.domain.model.SearchResultItem
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.plugins.contentnegotiation.*
@@ -37,7 +38,47 @@ class OpenFoodFactsApi(httpClient: HttpClient? = null) {
             null
         }
     }
+
+    suspend fun searchProducts(query: String, pageSize: Int = 10): List<SearchResultItem> {
+        return try {
+            val response: OFFSearchResponse = client
+                .get("https://world.openfoodfacts.org/cgi/search.pl") {
+                    parameter("search_terms", query)
+                    parameter("json", "1")
+                    parameter("page_size", pageSize)
+                    parameter("fields", "code,product_name,categories_tags")
+                }
+                .body()
+            response.products
+                .filter { !it.code.isNullOrBlank() && !it.productName.isNullOrBlank() }
+                .map { p ->
+                    SearchResultItem(
+                        barcode = p.code!!,
+                        name = p.productName!!,
+                        categoryLabel = p.categoryTags
+                            .firstOrNull { it.startsWith("en:") }
+                            ?.removePrefix("en:")
+                            ?.replace("-", " ")
+                            ?.replaceFirstChar { it.uppercase() },
+                    )
+                }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
 }
+
+@Serializable
+internal data class OFFSearchResponse(
+    val products: List<OFFSearchProduct> = emptyList(),
+)
+
+@Serializable
+internal data class OFFSearchProduct(
+    val code: String? = null,
+    @SerialName("product_name") val productName: String? = null,
+    @SerialName("categories_tags") val categoryTags: List<String> = emptyList(),
+)
 
 @Serializable
 internal data class OFFResponse(

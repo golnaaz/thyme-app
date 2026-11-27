@@ -93,4 +93,79 @@ class OpenFoodFactsApiTest {
         }
         assertNull(OpenFoodFactsApi(client).fetchProduct("1234567890123"))
     }
+
+    // ── searchProducts ──────────────────────────────────────────────────────
+
+    @Test
+    fun `searchProducts returns mapped results`() = runTest {
+        val api = buildApi(
+            """
+            {
+              "products": [
+                {
+                  "code": "4099200014951",
+                  "product_name": "Bio-Vollmilch",
+                  "categories_tags": ["en:dairy-products", "en:milks"]
+                },
+                {
+                  "code": "4000400116805",
+                  "product_name": "Fettarme Milch",
+                  "categories_tags": ["en:dairy-products"]
+                }
+              ]
+            }
+            """.trimIndent()
+        )
+        val results = api.searchProducts("Milch")
+        assertEquals(2, results.size)
+        assertEquals("Bio-Vollmilch", results[0].name)
+        assertEquals("4099200014951", results[0].barcode)
+        assertEquals("Dairy products", results[0].categoryLabel)
+    }
+
+    @Test
+    fun `searchProducts filters out entries without barcode or name`() = runTest {
+        val api = buildApi(
+            """
+            {
+              "products": [
+                { "code": "", "product_name": "No barcode", "categories_tags": [] },
+                { "code": "1234", "product_name": "", "categories_tags": [] },
+                { "code": "9999", "product_name": "Valid", "categories_tags": [] }
+              ]
+            }
+            """.trimIndent()
+        )
+        val results = api.searchProducts("test")
+        assertEquals(1, results.size)
+        assertEquals("Valid", results[0].name)
+    }
+
+    @Test
+    fun `searchProducts returns empty list on network error`() = runTest {
+        val engine = MockEngine { throw Exception("Network error") }
+        val client = HttpClient(engine) {
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+        }
+        assertEquals(emptyList(), OpenFoodFactsApi(client).searchProducts("Milch"))
+    }
+
+    @Test
+    fun `searchProducts categoryLabel strips language prefix and formats`() = runTest {
+        val api = buildApi(
+            """
+            {
+              "products": [
+                {
+                  "code": "123",
+                  "product_name": "Joghurt",
+                  "categories_tags": ["de:milchprodukte", "en:fermented-milk-products"]
+                }
+              ]
+            }
+            """.trimIndent()
+        )
+        val results = api.searchProducts("joghurt")
+        assertEquals("Fermented milk products", results[0].categoryLabel)
+    }
 }
