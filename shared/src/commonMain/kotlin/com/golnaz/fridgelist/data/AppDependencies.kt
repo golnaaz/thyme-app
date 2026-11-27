@@ -3,13 +3,18 @@ package com.golnaz.fridgelist.data
 import com.golnaz.fridgelist.data.api.OpenFoodFactsApi
 import com.golnaz.fridgelist.db.ThymeDatabase
 import com.golnaz.fridgelist.domain.repository.FridgeItemRepository
+import com.golnaz.fridgelist.domain.repository.SettingsRepository
 import com.golnaz.fridgelist.domain.service.ShelfLifeService
 
 object AppDependencies {
     private var _repository: FridgeItemRepository? = null
+    private var _settingsRepository: SettingsRepository? = null
 
     val repository: FridgeItemRepository
         get() = _repository ?: error("AppDependencies not initialized. Call initialize() first.")
+
+    val settingsRepository: SettingsRepository
+        get() = _settingsRepository ?: error("AppDependencies not initialized. Call initialize() first.")
 
     val openFoodFactsApi: OpenFoodFactsApi by lazy { OpenFoodFactsApi() }
 
@@ -17,7 +22,9 @@ object AppDependencies {
 
     fun initialize(driverFactory: DatabaseDriverFactory) {
         if (_repository == null) {
-            _repository = FridgeItemRepositoryImpl(ThymeDatabase(driverFactory.createDriver()))
+            val db = ThymeDatabase(driverFactory.createDriver())
+            _repository = FridgeItemRepositoryImpl(db)
+            _settingsRepository = SettingsRepositoryImpl(db)
         }
     }
 }

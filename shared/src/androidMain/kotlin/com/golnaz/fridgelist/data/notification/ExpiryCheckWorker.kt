@@ -11,6 +11,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.golnaz.fridgelist.data.DatabaseDriverFactory
 import com.golnaz.fridgelist.data.FridgeItemRepositoryImpl
+import com.golnaz.fridgelist.data.SettingsRepositoryImpl
 import com.golnaz.fridgelist.db.ThymeDatabase
 import com.golnaz.fridgelist.domain.service.ExpiryNotificationService
 import kotlinx.coroutines.flow.first
@@ -25,10 +26,12 @@ class ExpiryCheckWorker(
     override suspend fun doWork(): Result {
         val db = ThymeDatabase(DatabaseDriverFactory(appContext).createDriver())
         val repository = FridgeItemRepositoryImpl(db)
+        val settingsRepository = SettingsRepositoryImpl(db)
         val service = ExpiryNotificationService()
 
+        val settings = settingsRepository.observe().first()
         val items = repository.observeAll().first()
-        val expiring = service.findExpiringItems(items)
+        val expiring = service.findExpiringItems(items, settings.expiryNotificationDays)
 
         val notifManager = NotificationManagerCompat.from(appContext)
         expiring.forEach { (item, daysRemaining) ->

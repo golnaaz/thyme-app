@@ -1,0 +1,31 @@
+CREATE TABLE AppSettings (
+    id INTEGER NOT NULL PRIMARY KEY,
+    expiry_notification_days INTEGER NOT NULL DEFAULT 3,
+    dietary_preference TEXT NOT NULL DEFAULT 'None',
+    daily_calorie_goal INTEGER,
+    daily_protein_goal INTEGER,
+    daily_carbs_goal INTEGER,
+    daily_fat_goal INTEGER,
+    is_premium INTEGER NOT NULL DEFAULT 0
+);
+
+selectSettings:
+SELECT * FROM AppSettings WHERE id = 1;
+
+insertDefaults:
+INSERT OR IGNORE INTO AppSettings (id, expiry_notification_days, dietary_preference, is_premium)
+VALUES (1, 3, 'None', 0);
+
+updateExpiryDays:
+UPDATE AppSettings SET expiry_notification_days = :days WHERE id = 1;
+
+updateDietaryPreference:
+UPDATE AppSettings SET dietary_preference = :preference WHERE id = 1;
+
+updateMacroGoals:
+UPDATE AppSettings SET
+    daily_calorie_goal = :calories,
+    daily_protein_goal = :protein,
+    daily_carbs_goal = :carbs,
+    daily_fat_goal = :fat
+WHERE id = 1;
