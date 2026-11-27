@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import com.golnaz.fridgelist.ui.additem.AddItemConfirmScreen
 import com.golnaz.fridgelist.ui.additem.BarcodeScanScreen
 import com.golnaz.fridgelist.ui.additem.NameSearchScreen
+import com.golnaz.fridgelist.ui.fridge.FridgeItemDetailScreen
 import com.golnaz.fridgelist.ui.fridge.FridgeScreen
 import com.golnaz.fridgelist.ui.recipes.RecipesScreen
 import com.golnaz.fridgelist.ui.settings.SettingsScreen
@@ -23,6 +24,7 @@ private sealed class AppScreen {
     object BarcodeScanner : AppScreen()
     object NameSearch : AppScreen()
     data class AddItemConfirm(val barcode: String, val backTo: BackTarget) : AppScreen()
+    data class FridgeItemDetail(val itemId: Long) : AppScreen()
 
     enum class BackTarget { BarcodeScanner, NameSearch, Main }
 }
@@ -62,12 +64,18 @@ fun App() {
                 },
             )
 
+            is AppScreen.FridgeItemDetail -> FridgeItemDetailScreen(
+                itemId = current.itemId,
+                onBack = { screen = AppScreen.Main },
+            )
+
             is AppScreen.Main -> MainTabs(
                 onAddByBarcode = { screen = AppScreen.BarcodeScanner },
                 onAddByName = { screen = AppScreen.NameSearch },
                 onAddManually = {
                     screen = AppScreen.AddItemConfirm("", AppScreen.BackTarget.Main)
                 },
+                onItemClick = { itemId -> screen = AppScreen.FridgeItemDetail(itemId) },
             )
         }
     }
@@ -78,6 +86,7 @@ private fun MainTabs(
     onAddByBarcode: () -> Unit,
     onAddByName: () -> Unit,
     onAddManually: () -> Unit,
+    onItemClick: (Long) -> Unit,
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
 
@@ -117,6 +126,7 @@ private fun MainTabs(
                     onAddByBarcode = onAddByBarcode,
                     onAddByName = onAddByName,
                     onAddManually = onAddManually,
+                    onItemClick = onItemClick,
                 )
                 1 -> RecipesScreen()
                 2 -> ShoppingListScreen()

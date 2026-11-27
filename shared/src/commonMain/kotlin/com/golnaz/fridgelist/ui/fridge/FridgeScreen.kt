@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -21,6 +22,7 @@ fun FridgeScreen(
     onAddByBarcode: () -> Unit = {},
     onAddByName: () -> Unit = {},
     onAddManually: () -> Unit = {},
+    onItemClick: (Long) -> Unit = {},
 ) {
     val viewModel: FridgeItemViewModel = viewModel()
     val items by viewModel.fridgeItems.collectAsState()
@@ -55,15 +57,48 @@ fun FridgeScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(items, key = { it.id }) { item ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(item.name, style = MaterialTheme.typography.titleSmall)
-                            item.expiryDate?.let {
-                                Text(
-                                    "Läuft ab: $it",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    val dismissState = rememberSwipeToDismissBoxState(
+                        confirmValueChange = { value ->
+                            if (value == SwipeToDismissBoxValue.EndToStart) {
+                                viewModel.delete(item.id)
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                    )
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        backgroundContent = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(end = 16.dp),
+                                contentAlignment = Alignment.CenterEnd,
+                            ) {
+                                Icon(
+                                    Icons.Filled.Delete,
+                                    contentDescription = "Löschen",
+                                    tint = MaterialTheme.colorScheme.error,
                                 )
+                            }
+                        },
+                        enableDismissFromStartToEnd = false,
+                    ) {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onItemClick(item.id) },
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Text(item.name, style = MaterialTheme.typography.titleSmall)
+                                item.expiryDate?.let {
+                                    Text(
+                                        "Läuft ab: $it",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }
