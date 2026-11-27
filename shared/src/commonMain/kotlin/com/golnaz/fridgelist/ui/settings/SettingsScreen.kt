@@ -1,4 +1,4 @@
-package com.golnaz.fridgelist.ui
+package com.golnaz.fridgelist.ui.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -12,7 +12,7 @@ fun SettingsScreen() {
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text("Einstellungen", style = MaterialTheme.typography.headlineSmall)
     }

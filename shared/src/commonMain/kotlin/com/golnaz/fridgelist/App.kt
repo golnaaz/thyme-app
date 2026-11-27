@@ -10,12 +10,12 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import com.golnaz.fridgelist.ui.AddItemConfirmScreen
-import com.golnaz.fridgelist.ui.BarcodeScanScreen
-import com.golnaz.fridgelist.ui.FridgeScreen
-import com.golnaz.fridgelist.ui.RecipesScreen
-import com.golnaz.fridgelist.ui.SettingsScreen
-import com.golnaz.fridgelist.ui.ShoppingListScreen
+import com.golnaz.fridgelist.ui.additem.AddItemConfirmScreen
+import com.golnaz.fridgelist.ui.additem.BarcodeScanScreen
+import com.golnaz.fridgelist.ui.fridge.FridgeScreen
+import com.golnaz.fridgelist.ui.recipes.RecipesScreen
+import com.golnaz.fridgelist.ui.settings.SettingsScreen
+import com.golnaz.fridgelist.ui.shopping.ShoppingListScreen
 
 private sealed class AppScreen {
     object Main : AppScreen()

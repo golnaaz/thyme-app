@@ -1,4 +1,4 @@
-package com.golnaz.fridgelist.ui
+package com.golnaz.fridgelist.ui.additem
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -13,8 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.golnaz.fridgelist.ui.AddItemUiState
-import com.golnaz.fridgelist.ui.AddItemViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,16 +48,11 @@ fun AddItemConfirmScreen(
 
                 is AddItemUiState.NotFound -> {
                     Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
+                        modifier = Modifier.fillMaxSize().padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(
-                            "Produkt nicht gefunden",
-                            style = MaterialTheme.typography.titleMedium,
-                        )
+                        Text("Produkt nicht gefunden", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(8.dp))
                         Text(
                             "Barcode: ${state.barcode}",
@@ -73,16 +66,14 @@ fun AddItemConfirmScreen(
                     }
                 }
 
-                is AddItemUiState.Confirming -> {
-                    ConfirmForm(
-                        state = state,
-                        onNameChange = viewModel::updateName,
-                        onQuantityValueChange = { viewModel.updateQuantityValue(it.toDoubleOrNull() ?: state.quantityValue) },
-                        onQuantityUnitChange = viewModel::updateQuantityUnit,
-                        onExpiryDateChange = { viewModel.updateExpiryDate(it.ifBlank { null }) },
-                        onSave = viewModel::save,
-                    )
-                }
+                is AddItemUiState.Confirming -> ConfirmForm(
+                    state = state,
+                    onNameChange = viewModel::updateName,
+                    onQuantityValueChange = { viewModel.updateQuantityValue(it.toDoubleOrNull() ?: state.quantityValue) },
+                    onQuantityUnitChange = viewModel::updateQuantityUnit,
+                    onExpiryDateChange = { viewModel.updateExpiryDate(it.ifBlank { null }) },
+                    onSave = viewModel::save,
+                )
 
                 is AddItemUiState.Error -> {
                     Column(

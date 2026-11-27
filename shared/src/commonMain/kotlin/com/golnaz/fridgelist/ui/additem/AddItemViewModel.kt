@@ -1,4 +1,4 @@
-package com.golnaz.fridgelist.ui
+package com.golnaz.fridgelist.ui.additem
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

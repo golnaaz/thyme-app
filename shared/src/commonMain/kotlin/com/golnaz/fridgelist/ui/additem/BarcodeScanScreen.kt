@@ -1,4 +1,4 @@
-package com.golnaz.fridgelist.ui
+package com.golnaz.fridgelist.ui.additem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -24,7 +24,6 @@ fun BarcodeScanScreen(
             modifier = Modifier.fillMaxSize(),
         )
 
-        // Top bar overlay
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -53,7 +52,6 @@ fun BarcodeScanScreen(
             )
         }
 
-        // Bottom hint
         Card(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
