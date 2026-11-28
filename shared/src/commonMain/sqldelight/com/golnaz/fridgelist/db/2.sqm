@@ -1,0 +1,10 @@
+-- Migration v2 → v3: add ShoppingItem table
+CREATE TABLE ShoppingItem (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    calories REAL,
+    protein REAL,
+    carbs REAL,
+    fat REAL,
+    is_checked INTEGER NOT NULL DEFAULT 0
+);

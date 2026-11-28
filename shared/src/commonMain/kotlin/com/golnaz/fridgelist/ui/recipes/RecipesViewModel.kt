@@ -50,6 +50,7 @@ class RecipesViewModel : ViewModel() {
 
     fun addToShoppingList(ingredientName: String) {
         viewModelScope.launch {
+            AppDependencies.shoppingListRepository.addItem(ingredientName)
             _snackbarMessage.emit("\"$ingredientName\" zur Einkaufsliste hinzugefuegt")
         }
     }

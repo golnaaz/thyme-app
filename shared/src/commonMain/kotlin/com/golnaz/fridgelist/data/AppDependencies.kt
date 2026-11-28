@@ -8,12 +8,14 @@ import com.golnaz.fridgelist.db.ThymeDatabase
 import com.golnaz.fridgelist.domain.repository.FridgeItemRepository
 import com.golnaz.fridgelist.domain.repository.RecipeRepository
 import com.golnaz.fridgelist.domain.repository.SettingsRepository
+import com.golnaz.fridgelist.domain.repository.ShoppingListRepository
 import com.golnaz.fridgelist.domain.service.ShelfLifeService
 
 object AppDependencies {
     private var _repository: FridgeItemRepository? = null
     private var _settingsRepository: SettingsRepository? = null
     private var _recipeRepository: RecipeRepository? = null
+    private var _shoppingListRepository: ShoppingListRepository? = null
 
     val repository: FridgeItemRepository
         get() = _repository ?: error("AppDependencies not initialized. Call initialize() first.")
@@ -23,6 +25,9 @@ object AppDependencies {
 
     val recipeRepository: RecipeRepository
         get() = _recipeRepository ?: error("AppDependencies not initialized. Call initialize() first.")
+
+    val shoppingListRepository: ShoppingListRepository
+        get() = _shoppingListRepository ?: error("AppDependencies not initialized. Call initialize() first.")
 
     val openFoodFactsApi: OpenFoodFactsApi by lazy { OpenFoodFactsApi() }
     val shelfLifeService: ShelfLifeService by lazy { ShelfLifeService() }
@@ -35,6 +40,7 @@ object AppDependencies {
             _settingsRepository = SettingsRepositoryImpl(db)
             val spoonacularApi = SpoonacularApi(spoonacularApiKey)
             _recipeRepository = RecipeRepositoryImpl(spoonacularApi)
+            _shoppingListRepository = ShoppingListRepositoryImpl(db)
         }
     }
 }
