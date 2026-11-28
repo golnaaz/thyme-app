@@ -6,7 +6,12 @@ CREATE TABLE AppSettings (
     daily_protein_goal INTEGER,
     daily_carbs_goal INTEGER,
     daily_fat_goal INTEGER,
-    is_premium INTEGER NOT NULL DEFAULT 0
+    is_premium INTEGER NOT NULL DEFAULT 0,
+    daily_calories_consumed REAL NOT NULL DEFAULT 0.0,
+    daily_protein_consumed REAL NOT NULL DEFAULT 0.0,
+    daily_carbs_consumed REAL NOT NULL DEFAULT 0.0,
+    daily_fat_consumed REAL NOT NULL DEFAULT 0.0,
+    last_reset_date TEXT
 );
 
 selectSettings:
@@ -32,3 +37,20 @@ WHERE id = 1;
 
 updateIsPremium:
 UPDATE AppSettings SET is_premium = :isPremium WHERE id = 1;
+
+addDailyMacros:
+UPDATE AppSettings SET
+    daily_calories_consumed = daily_calories_consumed + :calories,
+    daily_protein_consumed  = daily_protein_consumed  + :protein,
+    daily_carbs_consumed    = daily_carbs_consumed    + :carbs,
+    daily_fat_consumed      = daily_fat_consumed      + :fat
+WHERE id = 1;
+
+resetDailyMacros:
+UPDATE AppSettings SET
+    daily_calories_consumed = 0.0,
+    daily_protein_consumed  = 0.0,
+    daily_carbs_consumed    = 0.0,
+    daily_fat_consumed      = 0.0,
+    last_reset_date         = :date
+WHERE id = 1;

@@ -48,6 +48,19 @@ class RecipesViewModel : ViewModel() {
         viewModelScope.launch { fetchRecipes(lastItems, lastSettings) }
     }
 
+    fun markRecipeCooked(recipe: RecipeSuggestion) {
+        if (recipe.calories == null) return
+        viewModelScope.launch {
+            AppDependencies.settingsRepository.addDailyMacros(
+                calories = recipe.calories,
+                protein = recipe.protein ?: 0.0,
+                carbs = recipe.carbs ?: 0.0,
+                fat = recipe.fat ?: 0.0,
+            )
+            _snackbarMessage.emit("Makros zu Tagesziel hinzugefuegt")
+        }
+    }
+
     fun addToShoppingList(ingredientName: String) {
         viewModelScope.launch {
             AppDependencies.shoppingListRepository.addItem(ingredientName)

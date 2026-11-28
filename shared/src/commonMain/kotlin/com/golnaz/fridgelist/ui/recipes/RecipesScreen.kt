@@ -91,6 +91,7 @@ fun RecipesScreen() {
                             RecipeCard(
                                 recipe = recipe,
                                 onMissingIngredientTap = vm::addToShoppingList,
+                                onRecipeCooked = vm::markRecipeCooked,
                             )
                         }
                     }
@@ -103,6 +104,7 @@ fun RecipesScreen() {
 private fun RecipeCard(
     recipe: RecipeSuggestion,
     onMissingIngredientTap: (String) -> Unit,
+    onRecipeCooked: (RecipeSuggestion) -> Unit,
 ) {
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -157,6 +159,18 @@ private fun RecipeCard(
                             },
                         )
                     }
+                }
+            }
+
+            if (recipe.calories != null) {
+                Spacer(Modifier.height(8.dp))
+                HorizontalDivider()
+                Spacer(Modifier.height(8.dp))
+                FilledTonalButton(
+                    onClick = { onRecipeCooked(recipe) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Rezept gekocht")
                 }
             }
         }

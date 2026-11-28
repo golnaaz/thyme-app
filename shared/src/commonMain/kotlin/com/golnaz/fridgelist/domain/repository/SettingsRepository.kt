@@ -10,4 +10,5 @@ interface SettingsRepository {
     suspend fun updateDietaryPreference(preference: DietaryPreference)
     suspend fun updateMacroGoals(calories: Int?, protein: Int?, carbs: Int?, fat: Int?)
     suspend fun updateIsPremium(premium: Boolean)
+    suspend fun addDailyMacros(calories: Double, protein: Double, carbs: Double, fat: Double)
 }

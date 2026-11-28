@@ -1,0 +1,6 @@
+-- Migration v3 → v4: add daily macro consumption tracking to AppSettings
+ALTER TABLE AppSettings ADD COLUMN daily_calories_consumed REAL NOT NULL DEFAULT 0.0;
+ALTER TABLE AppSettings ADD COLUMN daily_protein_consumed REAL NOT NULL DEFAULT 0.0;
+ALTER TABLE AppSettings ADD COLUMN daily_carbs_consumed REAL NOT NULL DEFAULT 0.0;
+ALTER TABLE AppSettings ADD COLUMN daily_fat_consumed REAL NOT NULL DEFAULT 0.0;
+ALTER TABLE AppSettings ADD COLUMN last_reset_date TEXT;

@@ -10,12 +10,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 
 class SettingsRepositoryImpl(database: ThymeDatabase) : SettingsRepository {
     private val queries = database.appSettingsQueries
 
     init {
         queries.insertDefaults()
+        // Reset daily macros if the calendar date has changed since the last reset
+        val today = Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()
+        val current = queries.selectSettings().executeAsOneOrNull()
+        if (current?.last_reset_date != today) {
+            queries.resetDailyMacros(today)
+        }
     }
 
     override fun observe(): Flow<AppSettings> =
@@ -46,6 +55,20 @@ class SettingsRepositoryImpl(database: ThymeDatabase) : SettingsRepository {
         queries.updateIsPremium(if (premium) 1L else 0L)
     }
 
+    override suspend fun addDailyMacros(
+        calories: Double,
+        protein: Double,
+        carbs: Double,
+        fat: Double,
+    ) = withContext(Dispatchers.Default) {
+        val today = Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()
+        val current = queries.selectSettings().executeAsOneOrNull()
+        if (current?.last_reset_date != today) {
+            queries.resetDailyMacros(today)
+        }
+        queries.addDailyMacros(calories, protein, carbs, fat)
+    }
+
     private fun com.golnaz.fridgelist.db.AppSettings.toDomain() = AppSettings(
         expiryNotificationDays = expiry_notification_days.toInt(),
         dietaryPreference = DietaryPreference.entries.firstOrNull { it.name == dietary_preference }
@@ -55,5 +78,10 @@ class SettingsRepositoryImpl(database: ThymeDatabase) : SettingsRepository {
         dailyCarbsGoal = daily_carbs_goal?.toInt(),
         dailyFatGoal = daily_fat_goal?.toInt(),
         isPremium = is_premium == 1L,
+        dailyCaloriesConsumed = daily_calories_consumed,
+        dailyProteinConsumed = daily_protein_consumed,
+        dailyCarbsConsumed = daily_carbs_consumed,
+        dailyFatConsumed = daily_fat_consumed,
+        lastResetDate = last_reset_date,
     )
 }
