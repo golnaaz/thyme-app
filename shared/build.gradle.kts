@@ -51,6 +51,7 @@ kotlin {
             implementation(libs.mlkit.barcode.scanning)
             implementation(libs.androidx.work.runtime)
             implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.billing)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)

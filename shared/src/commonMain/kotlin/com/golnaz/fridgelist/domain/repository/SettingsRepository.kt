@@ -9,4 +9,5 @@ interface SettingsRepository {
     suspend fun updateExpiryDays(days: Int)
     suspend fun updateDietaryPreference(preference: DietaryPreference)
     suspend fun updateMacroGoals(calories: Int?, protein: Int?, carbs: Int?, fat: Int?)
+    suspend fun updateIsPremium(premium: Boolean)
 }

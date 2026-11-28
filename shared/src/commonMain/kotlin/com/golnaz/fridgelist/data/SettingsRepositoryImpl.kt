@@ -42,6 +42,10 @@ class SettingsRepositoryImpl(database: ThymeDatabase) : SettingsRepository {
             )
         }
 
+    override suspend fun updateIsPremium(premium: Boolean) = withContext(Dispatchers.Default) {
+        queries.updateIsPremium(if (premium) 1L else 0L)
+    }
+
     private fun com.golnaz.fridgelist.db.AppSettings.toDomain() = AppSettings(
         expiryNotificationDays = expiry_notification_days.toInt(),
         dietaryPreference = DietaryPreference.entries.firstOrNull { it.name == dietary_preference }
