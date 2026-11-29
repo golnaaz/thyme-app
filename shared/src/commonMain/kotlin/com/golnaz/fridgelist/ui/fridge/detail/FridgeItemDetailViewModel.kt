@@ -1,9 +1,12 @@
-package com.golnaz.fridgelist.ui.fridge
+package com.golnaz.fridgelist.ui.fridge.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.golnaz.fridgelist.data.AppDependencies
 import com.golnaz.fridgelist.domain.model.NewFridgeItem
+import com.golnaz.fridgelist.domain.usecase.fridge.DeleteFridgeItemUseCase
+import com.golnaz.fridgelist.domain.usecase.fridge.GetFridgeItemUseCase
+import com.golnaz.fridgelist.domain.usecase.fridge.UpdateFridgeItemUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -32,7 +35,9 @@ sealed class DetailEffect {
 }
 
 class FridgeItemDetailViewModel(private val itemId: Long) : ViewModel() {
-    private val repository = AppDependencies.repository
+    private val getItemUseCase: GetFridgeItemUseCase = AppDependencies.getFridgeItemUseCase
+    private val updateItemUseCase: UpdateFridgeItemUseCase = AppDependencies.updateFridgeItemUseCase
+    private val deleteItemUseCase: DeleteFridgeItemUseCase = AppDependencies.deleteFridgeItemUseCase
 
     private val _uiState = MutableStateFlow(DetailUiState())
     val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
@@ -42,7 +47,7 @@ class FridgeItemDetailViewModel(private val itemId: Long) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            repository.findById(itemId)?.let { item ->
+            getItemUseCase(itemId)?.let { item ->
                 _uiState.value = DetailUiState(
                     name = item.name,
                     quantityValue = item.quantityValue.formatDisplay(),
@@ -77,7 +82,7 @@ class FridgeItemDetailViewModel(private val itemId: Long) : ViewModel() {
     fun save() {
         val state = _uiState.value
         viewModelScope.launch {
-            repository.update(
+            updateItemUseCase(
                 itemId,
                 NewFridgeItem(
                     name = state.name,
@@ -96,7 +101,7 @@ class FridgeItemDetailViewModel(private val itemId: Long) : ViewModel() {
 
     fun delete() {
         viewModelScope.launch {
-            repository.delete(itemId)
+            deleteItemUseCase(itemId)
             _effect.emit(DetailEffect.Deleted)
         }
     }

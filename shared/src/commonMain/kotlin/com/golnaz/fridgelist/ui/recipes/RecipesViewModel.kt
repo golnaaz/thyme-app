@@ -6,6 +6,11 @@ import com.golnaz.fridgelist.data.AppDependencies
 import com.golnaz.fridgelist.domain.model.AppSettings
 import com.golnaz.fridgelist.domain.model.FridgeItem
 import com.golnaz.fridgelist.domain.model.RecipeSuggestion
+import com.golnaz.fridgelist.domain.usecase.fridge.ObserveFridgeItemsUseCase
+import com.golnaz.fridgelist.domain.usecase.recipes.GetRecipeSuggestionsUseCase
+import com.golnaz.fridgelist.domain.usecase.recipes.MarkRecipeCookedUseCase
+import com.golnaz.fridgelist.domain.usecase.settings.ObserveSettingsUseCase
+import com.golnaz.fridgelist.domain.usecase.shopping.AddShoppingItemUseCase
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -20,6 +25,12 @@ class RecipesViewModel : ViewModel() {
         data class Error(val message: String) : UiState()
     }
 
+    private val getRecipeSuggestionsUseCase: GetRecipeSuggestionsUseCase = AppDependencies.getRecipeSuggestionsUseCase
+    private val observeFridgeItemsUseCase: ObserveFridgeItemsUseCase = AppDependencies.observeFridgeItemsUseCase
+    private val observeSettingsUseCase: ObserveSettingsUseCase = AppDependencies.observeSettingsUseCase
+    private val addShoppingItemUseCase: AddShoppingItemUseCase = AppDependencies.addShoppingItemUseCase
+    private val markRecipeCookedUseCase: MarkRecipeCookedUseCase = AppDependencies.markRecipeCookedUseCase
+
     private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
@@ -32,8 +43,8 @@ class RecipesViewModel : ViewModel() {
     init {
         viewModelScope.launch {
             combine(
-                AppDependencies.repository.observeAll(),
-                AppDependencies.settingsRepository.observe(),
+                observeFridgeItemsUseCase(),
+                observeSettingsUseCase(),
             ) { items, settings -> items to settings }
                 .debounce(500L)
                 .collectLatest { (items, settings) ->
@@ -49,21 +60,15 @@ class RecipesViewModel : ViewModel() {
     }
 
     fun markRecipeCooked(recipe: RecipeSuggestion) {
-        if (recipe.calories == null) return
         viewModelScope.launch {
-            AppDependencies.settingsRepository.addDailyMacros(
-                calories = recipe.calories,
-                protein = recipe.protein ?: 0.0,
-                carbs = recipe.carbs ?: 0.0,
-                fat = recipe.fat ?: 0.0,
-            )
+            markRecipeCookedUseCase(recipe)
             _snackbarMessage.emit("Macros added to daily goal")
         }
     }
 
     fun addToShoppingList(ingredientName: String) {
         viewModelScope.launch {
-            AppDependencies.shoppingListRepository.addItem(ingredientName)
+            addShoppingItemUseCase(ingredientName)
             _snackbarMessage.emit("\"$ingredientName\" added to shopping list")
         }
     }
@@ -71,10 +76,7 @@ class RecipesViewModel : ViewModel() {
     private suspend fun fetchRecipes(items: List<FridgeItem>, settings: AppSettings) {
         _uiState.value = UiState.Loading
         val result = runCatching {
-            AppDependencies.recipeRepository.findRecipes(
-                fridgeItemNames = items.map { it.name },
-                dietaryPreference = settings.dietaryPreference,
-            )
+            getRecipeSuggestionsUseCase(items.map { it.name }, settings.dietaryPreference)
         }
         _uiState.value = when {
             result.isFailure ->

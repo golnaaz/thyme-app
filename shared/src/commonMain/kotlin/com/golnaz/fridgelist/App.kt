@@ -25,7 +25,7 @@ import androidx.compose.ui.Modifier
 import com.golnaz.fridgelist.ui.additem.AddItemConfirmScreen
 import com.golnaz.fridgelist.ui.additem.BarcodeScanScreen
 import com.golnaz.fridgelist.ui.additem.NameSearchScreen
-import com.golnaz.fridgelist.ui.fridge.FridgeItemDetailScreen
+import com.golnaz.fridgelist.ui.fridge.detail.FridgeItemDetailScreen
 import com.golnaz.fridgelist.ui.fridge.FridgeScreen
 import com.golnaz.fridgelist.ui.recipes.PremiumGateScreen
 import com.golnaz.fridgelist.ui.recipes.RecipesScreen

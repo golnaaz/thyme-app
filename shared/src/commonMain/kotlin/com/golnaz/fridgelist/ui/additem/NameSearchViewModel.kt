@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.golnaz.fridgelist.data.AppDependencies
 import com.golnaz.fridgelist.domain.model.SearchResultItem
+import com.golnaz.fridgelist.domain.usecase.additem.SearchProductsByNameUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +18,7 @@ sealed class NameSearchUiState {
 }
 
 class NameSearchViewModel : ViewModel() {
-    private val api = AppDependencies.openFoodFactsApi
+    private val searchProductsUseCase: SearchProductsByNameUseCase = AppDependencies.searchProductsByNameUseCase
 
     private val _uiState = MutableStateFlow<NameSearchUiState>(NameSearchUiState.Idle)
     val uiState: StateFlow<NameSearchUiState> = _uiState.asStateFlow()
@@ -34,7 +35,7 @@ class NameSearchViewModel : ViewModel() {
         if (q.isBlank()) return
         viewModelScope.launch {
             _uiState.value = NameSearchUiState.Searching
-            val results = api.searchProducts(q)
+            val results = searchProductsUseCase(q)
             _uiState.value = if (results.isEmpty()) NameSearchUiState.Empty
                              else NameSearchUiState.Results(results)
         }

@@ -69,7 +69,6 @@ import com.golnaz.fridgelist.scan_barcode_camera_desc
 import com.golnaz.fridgelist.search_by_name
 import com.golnaz.fridgelist.search_by_name_desc
 import com.golnaz.fridgelist.ui.emojiFor
-import com.golnaz.fridgelist.ui.settings.SettingsViewModel
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -86,9 +85,8 @@ fun FridgeScreen(
     onItemClick: (Long) -> Unit = {},
 ) {
     val viewModel: FridgeItemViewModel = viewModel()
-    val settingsViewModel: SettingsViewModel = viewModel()
     val items by viewModel.fridgeItems.collectAsState()
-    val settings by settingsViewModel.settings.collectAsState()
+    val settings by viewModel.settings.collectAsState()
     var showAddSheet by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {

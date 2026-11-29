@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.golnaz.fridgelist.data.AppDependencies
 import com.golnaz.fridgelist.domain.model.NewFridgeItem
+import com.golnaz.fridgelist.domain.usecase.additem.FetchProductByBarcodeUseCase
+import com.golnaz.fridgelist.domain.usecase.fridge.SaveFridgeItemUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,37 +31,34 @@ sealed class AddItemUiState {
 }
 
 class AddItemViewModel(private val barcode: String) : ViewModel() {
-    private val repository = AppDependencies.repository
-    private val api = AppDependencies.openFoodFactsApi
-    private val shelfLifeService = AppDependencies.shelfLifeService
+    private val fetchProductUseCase: FetchProductByBarcodeUseCase = AppDependencies.fetchProductByBarcodeUseCase
+    private val saveFridgeItemUseCase: SaveFridgeItemUseCase = AppDependencies.saveFridgeItemUseCase
 
     private val _uiState = MutableStateFlow<AddItemUiState>(AddItemUiState.Idle)
     val uiState: StateFlow<AddItemUiState> = _uiState.asStateFlow()
 
     init {
-        if (barcode.isNotBlank()) fetchProduct()
+        if (barcode.isNotBlank()) loadProduct()
         else _uiState.value = AddItemUiState.Confirming(
             barcode = "", name = "", expiryDate = null,
             calories = null, protein = null, carbs = null, fat = null,
         )
     }
 
-    private fun fetchProduct() = viewModelScope.launch {
+    private fun loadProduct() = viewModelScope.launch {
         _uiState.value = AddItemUiState.LoadingProduct
-        val result = runCatching { api.fetchProduct(barcode) }
-        val product = result.getOrNull()
-        _uiState.value = when {
-            result.isFailure -> AddItemUiState.NotFound(barcode)
-            product != null -> AddItemUiState.Confirming(
+        val product = fetchProductUseCase(barcode)
+        _uiState.value = when (product) {
+            null -> AddItemUiState.NotFound(barcode)
+            else -> AddItemUiState.Confirming(
                 barcode = barcode,
-                name = product.name ?: "",
-                expiryDate = shelfLifeService.suggestExpiryDate(product.categoryTags),
+                name = product.name,
+                expiryDate = product.suggestedExpiry,
                 calories = product.caloriesPer100g,
                 protein = product.proteinPer100g,
                 carbs = product.carbsPer100g,
                 fat = product.fatPer100g,
             )
-            else -> AddItemUiState.NotFound(barcode)
         }
     }
 
@@ -95,7 +94,7 @@ class AddItemViewModel(private val barcode: String) : ViewModel() {
         val state = _uiState.value as? AddItemUiState.Confirming ?: return
         viewModelScope.launch {
             val result = runCatching {
-                repository.save(
+                saveFridgeItemUseCase(
                     NewFridgeItem(
                         name = state.name,
                         quantityValue = state.quantityValue,
@@ -109,11 +108,8 @@ class AddItemViewModel(private val barcode: String) : ViewModel() {
                     )
                 )
             }
-            _uiState.value = if (result.isSuccess) {
-                AddItemUiState.Saved
-            } else {
-                AddItemUiState.Error(result.exceptionOrNull()?.message ?: "Save failed")
-            }
+            _uiState.value = if (result.isSuccess) AddItemUiState.Saved
+                             else AddItemUiState.Error(result.exceptionOrNull()?.message ?: "Save failed")
         }
     }
 }

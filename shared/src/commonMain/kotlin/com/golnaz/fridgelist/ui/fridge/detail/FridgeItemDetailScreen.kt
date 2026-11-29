@@ -1,4 +1,4 @@
-package com.golnaz.fridgelist.ui.fridge
+package com.golnaz.fridgelist.ui.fridge.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
