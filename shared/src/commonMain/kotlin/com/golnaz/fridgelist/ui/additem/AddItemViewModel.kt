@@ -46,9 +46,11 @@ class AddItemViewModel(private val barcode: String) : ViewModel() {
 
     private fun fetchProduct() = viewModelScope.launch {
         _uiState.value = AddItemUiState.LoadingProduct
-        val product = api.fetchProduct(barcode)
-        _uiState.value = if (product != null) {
-            AddItemUiState.Confirming(
+        val result = runCatching { api.fetchProduct(barcode) }
+        val product = result.getOrNull()
+        _uiState.value = when {
+            result.isFailure -> AddItemUiState.NotFound(barcode)
+            product != null -> AddItemUiState.Confirming(
                 barcode = barcode,
                 name = product.name ?: "",
                 expiryDate = shelfLifeService.suggestExpiryDate(product.categoryTags),
@@ -57,8 +59,7 @@ class AddItemViewModel(private val barcode: String) : ViewModel() {
                 carbs = product.carbsPer100g,
                 fat = product.fatPer100g,
             )
-        } else {
-            AddItemUiState.NotFound(barcode)
+            else -> AddItemUiState.NotFound(barcode)
         }
     }
 
@@ -93,20 +94,26 @@ class AddItemViewModel(private val barcode: String) : ViewModel() {
     fun save() {
         val state = _uiState.value as? AddItemUiState.Confirming ?: return
         viewModelScope.launch {
-            repository.save(
-                NewFridgeItem(
-                    name = state.name,
-                    quantityValue = state.quantityValue,
-                    quantityUnit = state.quantityUnit,
-                    expiryDate = state.expiryDate,
-                    calories = state.calories,
-                    protein = state.protein,
-                    carbs = state.carbs,
-                    fat = state.fat,
-                    barcode = state.barcode,
+            val result = runCatching {
+                repository.save(
+                    NewFridgeItem(
+                        name = state.name,
+                        quantityValue = state.quantityValue,
+                        quantityUnit = state.quantityUnit,
+                        expiryDate = state.expiryDate,
+                        calories = state.calories,
+                        protein = state.protein,
+                        carbs = state.carbs,
+                        fat = state.fat,
+                        barcode = state.barcode,
+                    )
                 )
-            )
-            _uiState.value = AddItemUiState.Saved
+            }
+            _uiState.value = if (result.isSuccess) {
+                AddItemUiState.Saved
+            } else {
+                AddItemUiState.Error(result.exceptionOrNull()?.message ?: "Save failed")
+            }
         }
     }
 }

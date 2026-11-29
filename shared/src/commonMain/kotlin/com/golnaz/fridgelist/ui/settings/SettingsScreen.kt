@@ -1,20 +1,74 @@
 package com.golnaz.fridgelist.ui.settings
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.golnaz.fridgelist.Res
+import com.golnaz.fridgelist.cancel
+import com.golnaz.fridgelist.diet_gluten_free
+import com.golnaz.fridgelist.diet_none
+import com.golnaz.fridgelist.diet_vegan
+import com.golnaz.fridgelist.diet_vegetarian
 import com.golnaz.fridgelist.domain.model.AppSettings
 import com.golnaz.fridgelist.domain.model.DietaryPreference
+import com.golnaz.fridgelist.expiry_days
+import com.golnaz.fridgelist.expiry_days_before
+import com.golnaz.fridgelist.locked
+import com.golnaz.fridgelist.ok
+import com.golnaz.fridgelist.premium_required_macro_msg
+import com.golnaz.fridgelist.premium_required_title
+import com.golnaz.fridgelist.save
+import com.golnaz.fridgelist.settings_dietary_pref
+import com.golnaz.fridgelist.settings_dietary_pref_desc
+import com.golnaz.fridgelist.settings_expiry_reminder
+import com.golnaz.fridgelist.settings_expiry_reminder_desc
+import com.golnaz.fridgelist.settings_goal_calories
+import com.golnaz.fridgelist.settings_goal_carbs
+import com.golnaz.fridgelist.settings_goal_fat
+import com.golnaz.fridgelist.settings_goal_protein
+import com.golnaz.fridgelist.settings_macro_goals
+import com.golnaz.fridgelist.settings_plan
+import com.golnaz.fridgelist.settings_plan_free_desc
+import com.golnaz.fridgelist.settings_plan_premium_desc
+import com.golnaz.fridgelist.settings_requires_premium
+import com.golnaz.fridgelist.settings_section_account
+import com.golnaz.fridgelist.settings_section_goals
+import com.golnaz.fridgelist.settings_section_notifications
+import com.golnaz.fridgelist.settings_section_nutrition
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SettingsScreen() {
@@ -46,13 +100,13 @@ fun SettingsScreen() {
     }
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item { SettingsSectionHeader("Konto") }
+        item { SettingsSectionHeader(stringResource(Res.string.settings_section_account)) }
         item {
             ListItem(
-                headlineContent = { Text("Tarif") },
+                headlineContent = { Text(stringResource(Res.string.settings_plan)) },
                 supportingContent = {
-                    if (settings.isPremium) Text("Alle Features freigeschaltet")
-                    else Text("Makroziele erfordern Premium")
+                    if (settings.isPremium) Text(stringResource(Res.string.settings_plan_premium_desc))
+                    else Text(stringResource(Res.string.settings_plan_free_desc))
                 },
                 trailingContent = {
                     Text(
@@ -66,14 +120,14 @@ fun SettingsScreen() {
         }
 
         item { HorizontalDivider() }
-        item { SettingsSectionHeader("Benachrichtigungen") }
+        item { SettingsSectionHeader(stringResource(Res.string.settings_section_notifications)) }
         item {
             ListItem(
-                headlineContent = { Text("Ablauf-Erinnerung") },
-                supportingContent = { Text("Wie viele Tage vor dem Ablaufdatum?") },
+                headlineContent = { Text(stringResource(Res.string.settings_expiry_reminder)) },
+                supportingContent = { Text(stringResource(Res.string.settings_expiry_reminder_desc)) },
                 trailingContent = {
                     Text(
-                        "${settings.expiryNotificationDays} ${if (settings.expiryNotificationDays == 1) "Tag" else "Tage"}",
+                        pluralStringResource(Res.plurals.expiry_days, settings.expiryNotificationDays, settings.expiryNotificationDays),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -83,14 +137,14 @@ fun SettingsScreen() {
         }
 
         item { HorizontalDivider() }
-        item { SettingsSectionHeader("Ernährung") }
+        item { SettingsSectionHeader(stringResource(Res.string.settings_section_nutrition)) }
         item {
             ListItem(
-                headlineContent = { Text("Ernährungspräferenz") },
-                supportingContent = { Text("Für Rezeptvorschläge verwendet") },
+                headlineContent = { Text(stringResource(Res.string.settings_dietary_pref)) },
+                supportingContent = { Text(stringResource(Res.string.settings_dietary_pref_desc)) },
                 trailingContent = {
                     Text(
-                        settings.dietaryPreference.displayName,
+                        settings.dietaryPreference.localizedName(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -100,17 +154,17 @@ fun SettingsScreen() {
         }
 
         item { HorizontalDivider() }
-        item { SettingsSectionHeader("Tagesziele") }
+        item { SettingsSectionHeader(stringResource(Res.string.settings_section_goals)) }
 
         if (!settings.isPremium) {
             item {
                 ListItem(
-                    headlineContent = { Text("Tägliche Makroziele") },
-                    supportingContent = { Text("Erfordert Premium") },
+                    headlineContent = { Text(stringResource(Res.string.settings_macro_goals)) },
+                    supportingContent = { Text(stringResource(Res.string.settings_requires_premium)) },
                     leadingContent = {
                         Icon(
                             Icons.Filled.Lock,
-                            contentDescription = "Gesperrt",
+                            contentDescription = stringResource(Res.string.locked),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     },
@@ -142,13 +196,13 @@ private fun MacroGoalsSection(settings: AppSettings, viewModel: SettingsViewMode
 
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            MacroGoalField(value = calories, onValueChange = { calories = it }, label = "Kalorien (kcal)", modifier = Modifier.weight(1f))
-            MacroGoalField(value = protein, onValueChange = { protein = it }, label = "Protein (g)", modifier = Modifier.weight(1f))
+            MacroGoalField(value = calories, onValueChange = { calories = it }, label = stringResource(Res.string.settings_goal_calories), modifier = Modifier.weight(1f))
+            MacroGoalField(value = protein, onValueChange = { protein = it }, label = stringResource(Res.string.settings_goal_protein), modifier = Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            MacroGoalField(value = carbs, onValueChange = { carbs = it }, label = "Kohlenhydrate (g)", modifier = Modifier.weight(1f))
-            MacroGoalField(value = fat, onValueChange = { fat = it }, label = "Fett (g)", modifier = Modifier.weight(1f))
+            MacroGoalField(value = carbs, onValueChange = { carbs = it }, label = stringResource(Res.string.settings_goal_carbs), modifier = Modifier.weight(1f))
+            MacroGoalField(value = fat, onValueChange = { fat = it }, label = stringResource(Res.string.settings_goal_fat), modifier = Modifier.weight(1f))
         }
         Spacer(Modifier.height(12.dp))
         Button(
@@ -162,7 +216,7 @@ private fun MacroGoalsSection(settings: AppSettings, viewModel: SettingsViewMode
             },
             modifier = Modifier.align(Alignment.End),
         ) {
-            Text("Speichern")
+            Text(stringResource(Res.string.save))
         }
     }
 }
@@ -193,7 +247,7 @@ private fun ExpiryDaysPickerDialog(
     val options = listOf(1, 3, 7)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Ablauf-Erinnerung") },
+        title = { Text(stringResource(Res.string.settings_expiry_reminder)) },
         text = {
             Column {
                 options.forEach { days ->
@@ -206,14 +260,14 @@ private fun ExpiryDaysPickerDialog(
                     ) {
                         RadioButton(selected = days == current, onClick = { onSelect(days) })
                         Spacer(Modifier.width(8.dp))
-                        Text("$days ${if (days == 1) "Tag" else "Tage"} vorher")
+                        Text(pluralStringResource(Res.plurals.expiry_days_before, days, days))
                     }
                 }
             }
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         },
     )
 }
@@ -226,7 +280,7 @@ private fun DietaryPreferencePickerDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Ernährungspräferenz") },
+        title = { Text(stringResource(Res.string.settings_dietary_pref)) },
         text = {
             Column {
                 DietaryPreference.entries.forEach { pref ->
@@ -239,14 +293,14 @@ private fun DietaryPreferencePickerDialog(
                     ) {
                         RadioButton(selected = pref == current, onClick = { onSelect(pref) })
                         Spacer(Modifier.width(8.dp))
-                        Text(pref.displayName)
+                        Text(pref.localizedName())
                     }
                 }
             }
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         },
     )
 }
@@ -255,10 +309,10 @@ private fun DietaryPreferencePickerDialog(
 private fun PremiumGateDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Premium erforderlich") },
-        text = { Text("Tägliche Makroziele sind ein Premium-Feature. Upgrade auf Premium, um dieses Feature freizuschalten.") },
+        title = { Text(stringResource(Res.string.premium_required_title)) },
+        text = { Text(stringResource(Res.string.premium_required_macro_msg)) },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("OK") }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.ok)) }
         },
     )
 }
@@ -271,4 +325,12 @@ private fun SettingsSectionHeader(title: String) {
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
     )
+}
+
+@Composable
+private fun DietaryPreference.localizedName(): String = when (this) {
+    DietaryPreference.None -> stringResource(Res.string.diet_none)
+    DietaryPreference.Vegetarian -> stringResource(Res.string.diet_vegetarian)
+    DietaryPreference.Vegan -> stringResource(Res.string.diet_vegan)
+    DietaryPreference.GlutenFree -> stringResource(Res.string.diet_gluten_free)
 }

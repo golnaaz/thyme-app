@@ -57,14 +57,14 @@ class RecipesViewModel : ViewModel() {
                 carbs = recipe.carbs ?: 0.0,
                 fat = recipe.fat ?: 0.0,
             )
-            _snackbarMessage.emit("Makros zu Tagesziel hinzugefuegt")
+            _snackbarMessage.emit("Macros added to daily goal")
         }
     }
 
     fun addToShoppingList(ingredientName: String) {
         viewModelScope.launch {
             AppDependencies.shoppingListRepository.addItem(ingredientName)
-            _snackbarMessage.emit("\"$ingredientName\" zur Einkaufsliste hinzugefuegt")
+            _snackbarMessage.emit("\"$ingredientName\" added to shopping list")
         }
     }
 

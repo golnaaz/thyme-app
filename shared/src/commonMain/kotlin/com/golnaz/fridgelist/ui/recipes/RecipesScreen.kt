@@ -1,13 +1,41 @@
 package com.golnaz.fridgelist.ui.recipes
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -16,7 +44,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.golnaz.fridgelist.Res
+import com.golnaz.fridgelist.add_to_shopping_list
 import com.golnaz.fridgelist.domain.model.RecipeSuggestion
+import com.golnaz.fridgelist.recipe_cooked
+import com.golnaz.fridgelist.recipes_available
+import com.golnaz.fridgelist.recipes_empty
+import com.golnaz.fridgelist.recipes_load_error
+import com.golnaz.fridgelist.recipes_missing_label
+import com.golnaz.fridgelist.recipes_refresh
+import com.golnaz.fridgelist.recipes_title
+import com.golnaz.fridgelist.retry
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RecipesScreen() {
@@ -33,13 +72,13 @@ fun RecipesScreen() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Rezeptvorschläge") },
+                title = { Text(stringResource(Res.string.recipes_title)) },
                 actions = {
                     if (uiState is RecipesViewModel.UiState.Error ||
                         uiState is RecipesViewModel.UiState.Empty
                     ) {
                         IconButton(onClick = vm::retry) {
-                            Icon(Icons.Filled.Refresh, contentDescription = "Aktualisieren")
+                            Icon(Icons.Filled.Refresh, contentDescription = stringResource(Res.string.recipes_refresh))
                         }
                     }
                 },
@@ -65,16 +104,16 @@ fun RecipesScreen() {
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            "Rezepte konnten nicht geladen werden",
+                            stringResource(Res.string.recipes_load_error),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        OutlinedButton(onClick = vm::retry) { Text("Erneut versuchen") }
+                        OutlinedButton(onClick = vm::retry) { Text(stringResource(Res.string.retry)) }
                     }
 
                 is RecipesViewModel.UiState.Empty ->
                     Text(
-                        "Keine Rezepte für deinen aktuellen Kühlschrankinhalt",
+                        stringResource(Res.string.recipes_empty),
                         modifier = Modifier
                             .align(Alignment.Center)
                             .padding(24.dp),
@@ -131,7 +170,7 @@ private fun RecipeCard(
             if (recipe.usedIngredients.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Vorhanden: ${recipe.usedIngredients.joinToString(", ")}",
+                    stringResource(Res.string.recipes_available, recipe.usedIngredients.joinToString(", ")),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -140,7 +179,7 @@ private fun RecipeCard(
             if (recipe.missedIngredients.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Fehlt:",
+                    stringResource(Res.string.recipes_missing_label),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -153,7 +192,7 @@ private fun RecipeCard(
                             icon = {
                                 Icon(
                                     Icons.Filled.Add,
-                                    contentDescription = "Zur Einkaufsliste",
+                                    contentDescription = stringResource(Res.string.add_to_shopping_list),
                                     modifier = Modifier.size(14.dp),
                                 )
                             },
@@ -170,7 +209,7 @@ private fun RecipeCard(
                     onClick = { onRecipeCooked(recipe) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Rezept gekocht")
+                    Text(stringResource(Res.string.recipe_cooked))
                 }
             }
         }

@@ -101,6 +101,10 @@ sqldelight {
     }
 }
 
+compose.resources {
+    packageOfResClass = "com.golnaz.fridgelist"
+}
+
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
 }

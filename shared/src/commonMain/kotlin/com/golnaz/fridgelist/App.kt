@@ -3,12 +3,24 @@ package com.golnaz.fridgelist
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import com.golnaz.fridgelist.ui.theme.ThymeTheme
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.golnaz.fridgelist.ui.additem.AddItemConfirmScreen
 import com.golnaz.fridgelist.ui.additem.BarcodeScanScreen
@@ -20,6 +32,7 @@ import com.golnaz.fridgelist.ui.recipes.RecipesScreen
 import com.golnaz.fridgelist.ui.settings.SettingsScreen
 import com.golnaz.fridgelist.ui.settings.SettingsViewModel
 import com.golnaz.fridgelist.ui.shopping.ShoppingListScreen
+import org.jetbrains.compose.resources.stringResource
 
 private sealed class AppScreen {
     object Main : AppScreen()
@@ -33,7 +46,7 @@ private sealed class AppScreen {
 
 @Composable
 fun App() {
-    MaterialTheme {
+    ThymeTheme {
         var screen by remember { mutableStateOf<AppScreen>(AppScreen.Main) }
 
         when (val current = screen) {
@@ -94,30 +107,38 @@ private fun MainTabs(
     val settingsViewModel: SettingsViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val isPremium by settingsViewModel.settings.collectAsState()
 
+    val pendingTab by AppNavigationBus.pendingTab.collectAsState()
+    LaunchedEffect(pendingTab) {
+        pendingTab?.let { tab ->
+            selectedTab = tab
+            AppNavigationBus.consume()
+        }
+    }
+
     Scaffold(
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
                     icon = { Icon(Icons.Filled.Home, contentDescription = null) },
-                    label = { Text("Kühlschrank") },
+                    label = { Text(stringResource(Res.string.tab_fridge)) },
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Filled.Star, contentDescription = null) },
-                    label = { Text("Rezepte") },
+                    label = { Text(stringResource(Res.string.tab_recipes)) },
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Filled.Done, contentDescription = null) },
-                    label = { Text("Einkaufsliste") },
+                    label = { Text(stringResource(Res.string.tab_shopping)) },
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
-                    label = { Text("Einstellungen") },
+                    label = { Text(stringResource(Res.string.tab_settings)) },
                     selected = selectedTab == 3,
                     onClick = { selectedTab = 3 },
                 )

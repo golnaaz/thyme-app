@@ -5,6 +5,6 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Thyme benötigt die Kamera, um Barcodes von Lebensmitteln zu scannen.</string>
+	<string>Thyme needs the camera to scan food barcodes.</string>
 </dict>
 </plist>

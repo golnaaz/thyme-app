@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation tabs -->
+    <string name="tab_fridge">Fridge</string>
+    <string name="tab_recipes">Recipes</string>
+    <string name="tab_shopping">Shopping</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Generic actions / labels -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="retry">Try again</string>
+    <string name="ok">OK</string>
+    <string name="error">Error</string>
+    <string name="loading">Loading…</string>
+    <string name="remove">Remove</string>
+    <string name="locked">Locked</string>
+
+    <!-- Form field labels -->
+    <string name="field_name">Name</string>
+    <string name="field_quantity">Quantity</string>
+    <string name="field_unit">Unit</string>
+    <string name="field_expiry_date">Expiry date (YYYY-MM-DD)</string>
+    <string name="field_expiry_date_placeholder">e.g. 2026-12-31</string>
+
+    <!-- Fridge screen -->
+    <string name="fridge_empty_title">Your fridge is empty</string>
+    <string name="fridge_empty_subtitle">Add your first item</string>
+    <string name="add_item">Add item</string>
+    <string name="add_item_title">Add item</string>
+    <string name="scan_barcode">Scan barcode</string>
+    <string name="scan_barcode_camera_desc">Capture product via camera</string>
+    <string name="scan_barcode_hint">Point camera at barcode</string>
+    <string name="search_by_name">Search by name</string>
+    <string name="search_by_name_desc">Search for a product by name in the database</string>
+    <string name="enter_manually">Enter manually</string>
+    <string name="enter_manually_desc">Fill in all fields yourself</string>
+    <string name="fridge_expires_on">Expires: %1$s</string>
+    <string name="daily_goals_header">Today\'s goals</string>
+    <string name="nutrition_per_100g">Nutritional values per 100 g</string>
+
+    <!-- Macro labels -->
+    <string name="macro_calories">Calories</string>
+    <string name="macro_protein">Protein</string>
+    <string name="macro_carbs">Carbs</string>
+    <string name="macro_fat">Fat</string>
+    <string name="macro_calories_kcal">Calories (kcal)</string>
+    <string name="macro_protein_g">Protein (g)</string>
+    <string name="macro_carbs_g">Carbs (g)</string>
+    <string name="macro_fat_g">Fat (g)</string>
+
+    <!-- Recipes screen -->
+    <string name="recipes_title">Recipe suggestions</string>
+    <string name="recipes_refresh">Refresh</string>
+    <string name="recipes_load_error">Recipes could not be loaded</string>
+    <string name="recipes_empty">No recipes for your current fridge contents</string>
+    <string name="recipes_available">Available: %1$s</string>
+    <string name="recipes_missing_label">Missing:</string>
+    <string name="add_to_shopping_list">Add to shopping list</string>
+    <string name="recipe_cooked">Recipe cooked</string>
+
+    <!-- Shopping screen -->
+    <string name="shopping_title">Shopping list</string>
+    <string name="remove_checked">Remove checked items</string>
+    <string name="shopping_empty">Your shopping list is empty.\nMissing ingredients from recipe suggestions will appear here.</string>
+    <string name="shopping_add_hint">e.g. Oat milk</string>
+    <string name="buy_at_rewe">Buy at REWE</string>
+
+    <!-- Settings screen -->
+    <string name="settings_section_account">Account</string>
+    <string name="settings_plan">Plan</string>
+    <string name="settings_plan_premium_desc">All features unlocked</string>
+    <string name="settings_plan_free_desc">Macro goals require Premium</string>
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_expiry_reminder">Expiry reminder</string>
+    <string name="settings_expiry_reminder_desc">How many days before the expiry date?</string>
+    <string name="settings_section_nutrition">Nutrition</string>
+    <string name="settings_dietary_pref">Dietary preference</string>
+    <string name="settings_dietary_pref_desc">Used for recipe suggestions</string>
+    <string name="settings_section_goals">Daily goals</string>
+    <string name="settings_macro_goals">Daily macro goals</string>
+    <string name="settings_requires_premium">Requires Premium</string>
+    <string name="settings_goal_calories">Calories (kcal)</string>
+    <string name="settings_goal_protein">Protein (g)</string>
+    <string name="settings_goal_carbs">Carbs (g)</string>
+    <string name="settings_goal_fat">Fat (g)</string>
+    <string name="premium_required_title">Premium required</string>
+    <string name="premium_required_macro_msg">Daily macro goals are a Premium feature. Upgrade to Premium to unlock this feature.</string>
+
+    <!-- Premium gate screen -->
+    <string name="premium_subtitle">Unlock all features permanently</string>
+    <string name="premium_feature_recipes_desc">Matching recipes directly from your fridge contents</string>
+    <string name="premium_feature_macros">Macro tracking</string>
+    <string name="premium_feature_macros_desc">Calories, protein, carbs and fat at a glance</string>
+    <string name="premium_feature_shopping_desc">Automatically plan missing ingredients for shopping</string>
+    <string name="premium_unlock_price">Unlock now — %1$s</string>
+    <string name="premium_restore">Restore purchase</string>
+
+    <!-- Add item screen -->
+    <string name="product_not_found">Product not found</string>
+    <string name="product_barcode">Barcode: %1$s</string>
+    <string name="error_prefix">Error: %1$s</string>
+
+    <!-- Item detail screen -->
+    <string name="edit_item">Edit item</string>
+    <string name="used_up_title">Used up?</string>
+    <string name="used_up_msg">Remove from fridge?</string>
+
+    <!-- Name search screen -->
+    <string name="search_product">Search product</string>
+    <string name="manually_short">Manually</string>
+    <string name="search_placeholder">e.g. organic whole milk</string>
+    <string name="search_button">Search</string>
+    <string name="search_no_results">No product found</string>
+    <string name="search_no_results_hint">Try a different term or enter the data manually.</string>
+    <string name="search_manual_fallback">Nothing suitable? Enter manually</string>
+
+    <!-- Dietary preferences -->
+    <string name="diet_none">None</string>
+    <string name="diet_vegetarian">Vegetarian</string>
+    <string name="diet_vegan">Vegan</string>
+    <string name="diet_gluten_free">Gluten-free</string>
+
+    <!-- Plurals -->
+    <plurals name="expiry_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="expiry_days_before">
+        <item quantity="one">%1$d day before</item>
+        <item quantity="other">%1$d days before</item>
+    </plurals>
+</resources>

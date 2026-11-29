@@ -4,6 +4,7 @@ import com.golnaz.fridgelist.domain.model.ProductInfo
 import com.golnaz.fridgelist.domain.model.SearchResultItem
 import io.ktor.client.*
 import io.ktor.client.call.*
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.serialization.kotlinx.json.*
@@ -15,6 +16,10 @@ class OpenFoodFactsApi(httpClient: HttpClient? = null) {
     private val client = httpClient ?: HttpClient {
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
+        }
+        install(HttpTimeout) {
+            requestTimeoutMillis = 10_000
+            connectTimeoutMillis = 10_000
         }
     }
 

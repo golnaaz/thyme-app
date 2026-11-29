@@ -33,8 +33,12 @@ object AppDependencies {
     val shelfLifeService: ShelfLifeService by lazy { ShelfLifeService() }
     val purchaseManager: PurchaseManager by lazy { createPurchaseManager() }
 
+    private var _spoonacularApiKey = ""
+    val spoonacularApiKey: String get() = _spoonacularApiKey
+
     fun initialize(driverFactory: DatabaseDriverFactory, spoonacularApiKey: String = "") {
         if (_repository == null) {
+            _spoonacularApiKey = spoonacularApiKey
             val db = ThymeDatabase(driverFactory.createDriver())
             _repository = FridgeItemRepositoryImpl(db)
             _settingsRepository = SettingsRepositoryImpl(db)

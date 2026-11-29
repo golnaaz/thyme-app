@@ -5,7 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,8 +13,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.golnaz.fridgelist.Res
+import com.golnaz.fridgelist.add_item_title
+import com.golnaz.fridgelist.back
+import com.golnaz.fridgelist.enter_manually
+import com.golnaz.fridgelist.error_prefix
+import com.golnaz.fridgelist.field_expiry_date
+import com.golnaz.fridgelist.field_expiry_date_placeholder
+import com.golnaz.fridgelist.field_name
+import com.golnaz.fridgelist.field_quantity
+import com.golnaz.fridgelist.field_unit
+import com.golnaz.fridgelist.macro_calories
+import com.golnaz.fridgelist.macro_carbs
+import com.golnaz.fridgelist.macro_fat
+import com.golnaz.fridgelist.macro_protein
+import com.golnaz.fridgelist.nutrition_per_100g
+import com.golnaz.fridgelist.product_barcode
+import com.golnaz.fridgelist.product_not_found
+import com.golnaz.fridgelist.save
+import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddItemConfirmScreen(
     barcode: String,
@@ -31,10 +49,10 @@ fun AddItemConfirmScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Artikel hinzufügen") },
+                title = { Text(stringResource(Res.string.add_item_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                     }
                 },
             )
@@ -52,16 +70,16 @@ fun AddItemConfirmScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text("Produkt nicht gefunden", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(Res.string.product_not_found), style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Barcode: ${state.barcode}",
+                            stringResource(Res.string.product_barcode, state.barcode),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(24.dp))
                         Button(onClick = { viewModel.startManualEntry() }) {
-                            Text("Manuell eingeben")
+                            Text(stringResource(Res.string.enter_manually))
                         }
                     }
                 }
@@ -81,9 +99,12 @@ fun AddItemConfirmScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text("Fehler: ${state.message}", color = MaterialTheme.colorScheme.error)
+                        Text(
+                            stringResource(Res.string.error_prefix, state.message),
+                            color = MaterialTheme.colorScheme.error,
+                        )
                         Spacer(Modifier.height(16.dp))
-                        Button(onClick = onBack) { Text("Zurück") }
+                        Button(onClick = onBack) { Text(stringResource(Res.string.back)) }
                     }
                 }
 
@@ -112,7 +133,7 @@ private fun ConfirmForm(
         OutlinedTextField(
             value = state.name,
             onValueChange = onNameChange,
-            label = { Text("Name") },
+            label = { Text(stringResource(Res.string.field_name)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
         )
@@ -121,7 +142,7 @@ private fun ConfirmForm(
             OutlinedTextField(
                 value = state.quantityValue.toString(),
                 onValueChange = onQuantityValueChange,
-                label = { Text("Menge") },
+                label = { Text(stringResource(Res.string.field_quantity)) },
                 modifier = Modifier.weight(1f),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
@@ -129,7 +150,7 @@ private fun ConfirmForm(
             OutlinedTextField(
                 value = state.quantityUnit,
                 onValueChange = onQuantityUnitChange,
-                label = { Text("Einheit") },
+                label = { Text(stringResource(Res.string.field_unit)) },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
             )
@@ -138,19 +159,19 @@ private fun ConfirmForm(
         OutlinedTextField(
             value = state.expiryDate ?: "",
             onValueChange = onExpiryDateChange,
-            label = { Text("Ablaufdatum (JJJJ-MM-TT)") },
+            label = { Text(stringResource(Res.string.field_expiry_date)) },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("z. B. 2026-12-31") },
+            placeholder = { Text(stringResource(Res.string.field_expiry_date_placeholder)) },
             singleLine = true,
         )
 
         if (state.calories != null || state.protein != null) {
             HorizontalDivider()
-            Text("Nährwerte pro 100 g", style = MaterialTheme.typography.labelMedium)
-            MacroRow("Kalorien", state.calories, "kcal")
-            MacroRow("Protein", state.protein, "g")
-            MacroRow("Kohlenhydrate", state.carbs, "g")
-            MacroRow("Fett", state.fat, "g")
+            Text(stringResource(Res.string.nutrition_per_100g), style = MaterialTheme.typography.labelMedium)
+            MacroRow(stringResource(Res.string.macro_calories), state.calories, "kcal")
+            MacroRow(stringResource(Res.string.macro_protein), state.protein, "g")
+            MacroRow(stringResource(Res.string.macro_carbs), state.carbs, "g")
+            MacroRow(stringResource(Res.string.macro_fat), state.fat, "g")
         }
 
         Spacer(Modifier.height(8.dp))
@@ -159,7 +180,7 @@ private fun ConfirmForm(
             modifier = Modifier.fillMaxWidth(),
             enabled = state.name.isNotBlank(),
         ) {
-            Text("Speichern")
+            Text(stringResource(Res.string.save))
         }
     }
 }
@@ -173,7 +194,7 @@ private fun MacroRow(label: String, value: Double?, unit: String) {
     ) {
         Text(label, style = MaterialTheme.typography.bodySmall)
         Text(
-            "%.1f %s".format(value, unit),
+            "${kotlin.math.round(value * 10.0) / 10.0} $unit",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -40,10 +40,10 @@ actual class ExpiryNotificationScheduler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 NOTIFICATION_CHANNEL_ID,
-                "Ablauf-Erinnerungen",
+                "Expiry Reminders",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Benachrichtigungen über bald ablaufende Lebensmittel"
+                description = "Notifications for items expiring soon"
             }
             context.getSystemService(NotificationManager::class.java)
                 .createNotificationChannel(channel)

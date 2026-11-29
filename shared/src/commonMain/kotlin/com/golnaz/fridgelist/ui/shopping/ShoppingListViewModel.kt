@@ -21,4 +21,12 @@ class ShoppingListViewModel : ViewModel() {
     fun removeChecked() {
         viewModelScope.launch { AppDependencies.shoppingListRepository.removeChecked() }
     }
+
+    fun addItem(name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            AppDependencies.shoppingListRepository.addItem(trimmed, null, null, null, null)
+        }
+    }
 }
