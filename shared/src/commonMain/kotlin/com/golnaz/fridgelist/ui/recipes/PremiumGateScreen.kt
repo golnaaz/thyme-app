@@ -171,7 +171,7 @@ private fun PremiumFeatureRow(icon: String, title: String, description: String) 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .padding(10.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Text(icon, style = MaterialTheme.typography.titleLarge, modifier = Modifier.width(40.dp))

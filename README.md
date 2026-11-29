@@ -23,12 +23,21 @@ Premium is a one-time €3.99 in-app purchase — no subscription.
 
 ## Screens
 
-| | | | |
-|:---:|:---:|:---:|:---:|
-| ![Fridge](docs/screenshots/fridge.png) | ![Recipes](docs/screenshots/recipes.png) | ![Shopping](docs/screenshots/shopping.png) | ![Settings](docs/screenshots/settings.png) |
-| **Fridge** | **Recipes** | **Shopping** | **Settings** |
+<!-- 
+  To add screenshots:
+  1. Run the app on a device or emulator
+  2. Take screenshots and save them to docs/screenshots/
+     - docs/screenshots/fridge.png
+     - docs/screenshots/recipes.png
+     - docs/screenshots/shopping.png
+     - docs/screenshots/bottomsheet.png  ← the "Add Item" sheet (3 entry options)
+     - docs/screenshots/settings.png
+  3. Commit the folder: git add docs/screenshots && git commit -m "docs: add screenshots"
+-->
 
-> Replace the placeholder paths above with real screenshots: `docs/screenshots/fridge.png` etc.
+| Fridge | Recipes | Shopping | Add Item | Settings |
+|:---:|:---:|:---:|:---:|:---:|
+| ![Fridge](docs/screenshots/fridge.png) | ![Recipes](docs/screenshots/recipes.png) | ![Shopping](docs/screenshots/shopping.png) | ![Add Item](docs/screenshots/bottomsheet.png) | ![Settings](docs/screenshots/settings.png) |
 
 ## Progress
 

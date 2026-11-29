@@ -11,7 +11,7 @@ fun emojiFor(name: String): String {
         n.containsAny("cheese", "käse", "mozzarella", "parmesan", "gouda") -> "🧀"
         n.containsAny("butter") -> "🧈"
         n.containsAny("chicken", "hähnchen", "huhn", "poultry") -> "🍗"
-        n.containsAny("beef", "steak", "rind", "mince", "hackfleisch", "ground meat") -> "🥩"
+        n.containsAny("beef", "steak", "rind", "mince", "hackfleisch", "ground meat", "meat") -> "🥩"
         n.containsAny("sausage", "wurst", "salami", "chorizo", "bratwurst") -> "🌭"
         n.containsAny("ham", "schinken", "bacon") -> "🥓"
         n.containsAny("fish", "fisch", "salmon", "lachs", "tuna", "thunfisch", "cod", "kabeljau") -> "🐟"
