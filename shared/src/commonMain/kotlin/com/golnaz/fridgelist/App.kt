@@ -27,10 +27,8 @@ import com.golnaz.fridgelist.ui.additem.BarcodeScanScreen
 import com.golnaz.fridgelist.ui.additem.NameSearchScreen
 import com.golnaz.fridgelist.ui.fridge.detail.FridgeItemDetailScreen
 import com.golnaz.fridgelist.ui.fridge.FridgeScreen
-import com.golnaz.fridgelist.ui.recipes.PremiumGateScreen
 import com.golnaz.fridgelist.ui.recipes.RecipesScreen
 import com.golnaz.fridgelist.ui.settings.SettingsScreen
-import com.golnaz.fridgelist.ui.settings.SettingsViewModel
 import com.golnaz.fridgelist.ui.shopping.ShoppingListScreen
 import org.jetbrains.compose.resources.stringResource
 
@@ -111,8 +109,6 @@ private fun MainTabs(
     onItemClick: (Long) -> Unit,
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
-    val settingsViewModel: SettingsViewModel = androidx.lifecycle.viewmodel.compose.viewModel { SettingsViewModel() }
-    val isPremium by settingsViewModel.settings.collectAsState()
 
     val pendingTab by AppNavigationBus.pendingTab.collectAsState()
     LaunchedEffect(pendingTab) {
@@ -160,7 +156,7 @@ private fun MainTabs(
                     onAddManually = onAddManually,
                     onItemClick = onItemClick,
                 )
-                1 -> /*if (isPremium.isPremium)*/ RecipesScreen() /*else PremiumGateScreen()*/
+                1 -> RecipesScreen()
                 2 -> ShoppingListScreen()
                 3 -> SettingsScreen()
             }
