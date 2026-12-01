@@ -45,31 +45,27 @@ class OpenFoodFactsApi(httpClient: HttpClient? = null) {
     }
 
     suspend fun searchProducts(query: String, pageSize: Int = 10): List<SearchResultItem> {
-        return try {
-            val response: OFFSearchResponse = client
-                .get("https://world.openfoodfacts.org/cgi/search.pl") {
-                    parameter("search_terms", query)
-                    parameter("json", "1")
-                    parameter("page_size", pageSize)
-                    parameter("fields", "code,product_name,categories_tags")
-                }
-                .body()
-            response.products
-                .filter { !it.code.isNullOrBlank() && !it.productName.isNullOrBlank() }
-                .map { p ->
-                    SearchResultItem(
-                        barcode = p.code!!,
-                        name = p.productName!!,
-                        categoryLabel = p.categoryTags
-                            .firstOrNull { it.startsWith("en:") }
-                            ?.removePrefix("en:")
-                            ?.replace("-", " ")
-                            ?.replaceFirstChar { it.uppercase() },
-                    )
-                }
-        } catch (_: Exception) {
-            emptyList()
-        }
+        val response: OFFSearchResponse = client
+            .get("https://world.openfoodfacts.org/cgi/search.pl") {
+                parameter("search_terms", query)
+                parameter("json", "1")
+                parameter("page_size", pageSize)
+                parameter("fields", "code,product_name,categories_tags")
+            }
+            .body()
+        return response.products
+            .filter { !it.code.isNullOrBlank() && !it.productName.isNullOrBlank() }
+            .map { p ->
+                SearchResultItem(
+                    barcode = p.code!!,
+                    name = p.productName!!,
+                    categoryLabel = p.categoryTags
+                        .firstOrNull { it.startsWith("en:") }
+                        ?.removePrefix("en:")
+                        ?.replace("-", " ")
+                        ?.replaceFirstChar { it.uppercase() },
+                )
+            }
     }
 }
 

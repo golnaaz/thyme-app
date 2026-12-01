@@ -15,6 +15,7 @@ sealed class NameSearchUiState {
     object Searching : NameSearchUiState()
     data class Results(val items: List<SearchResultItem>) : NameSearchUiState()
     object Empty : NameSearchUiState()
+    object Error : NameSearchUiState()
 }
 
 class NameSearchViewModel : ViewModel() {
@@ -35,9 +36,12 @@ class NameSearchViewModel : ViewModel() {
         if (q.isBlank()) return
         viewModelScope.launch {
             _uiState.value = NameSearchUiState.Searching
-            val results = searchProductsUseCase(q)
-            _uiState.value = if (results.isEmpty()) NameSearchUiState.Empty
-                             else NameSearchUiState.Results(results)
+            val result = runCatching { searchProductsUseCase(q) }
+            _uiState.value = when {
+                result.isFailure -> NameSearchUiState.Error
+                result.getOrNull().isNullOrEmpty() -> NameSearchUiState.Empty
+                else -> NameSearchUiState.Results(result.getOrNull()!!)
+            }
         }
     }
 }

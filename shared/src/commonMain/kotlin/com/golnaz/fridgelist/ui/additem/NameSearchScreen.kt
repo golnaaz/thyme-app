@@ -140,6 +140,25 @@ fun NameSearchScreen(
                     }
                 }
 
+                is NameSearchUiState.Error -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(24.dp),
+                        ) {
+                            Text(
+                                "Search failed. Check your internet connection.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            Spacer(Modifier.height(16.dp))
+                            OutlinedButton(onClick = viewModel::search) {
+                                Text(stringResource(Res.string.search_button))
+                            }
+                        }
+                    }
+                }
+
                 is NameSearchUiState.Results -> {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(state.items, key = { it.barcode }) { item ->

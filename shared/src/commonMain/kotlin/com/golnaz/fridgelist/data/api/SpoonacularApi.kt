@@ -27,7 +27,8 @@ class SpoonacularApi(
         maxMissing: Int = 2,
         number: Int = 20,
     ): List<SpoonacularRecipeBasic> {
-        if (apiKey.isBlank() || ingredients.isEmpty()) return emptyList()
+        if (ingredients.isEmpty()) return emptyList()
+        if (apiKey.isBlank()) throw IllegalStateException("Spoonacular API key not configured. Add SPOONACULAR_API_KEY=your_key to local.properties.")
         return try {
             client.get("https://api.spoonacular.com/recipes/findByIngredients") {
                 parameter("ingredients", ingredients.joinToString(","))
