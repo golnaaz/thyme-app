@@ -72,7 +72,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SettingsScreen() {
-    val viewModel: SettingsViewModel = viewModel()
+    val viewModel: SettingsViewModel = viewModel { SettingsViewModel() }
     val settings by viewModel.settings.collectAsState()
 
     var showExpiryPicker by remember { mutableStateOf(false) }

@@ -63,7 +63,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RecipesScreen() {
-    val vm: RecipesViewModel = viewModel()
+    val vm: RecipesViewModel = viewModel { RecipesViewModel() }
     val uiState by vm.uiState.collectAsState()
     val cookedIds by vm.cookedIds.collectAsState()
     val snackbarState = remember { SnackbarHostState() }

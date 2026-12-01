@@ -69,7 +69,7 @@ import com.golnaz.fridgelist.scan_barcode_camera_desc
 import com.golnaz.fridgelist.search_by_name
 import com.golnaz.fridgelist.search_by_name_desc
 import com.golnaz.fridgelist.ui.emojiFor
-import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
@@ -84,7 +84,7 @@ fun FridgeScreen(
     onAddManually: () -> Unit = {},
     onItemClick: (Long) -> Unit = {},
 ) {
-    val viewModel: FridgeItemViewModel = viewModel()
+    val viewModel: FridgeItemViewModel = viewModel { FridgeItemViewModel() }
     val items by viewModel.fridgeItems.collectAsState()
     val settings by viewModel.settings.collectAsState()
     var showAddSheet by remember { mutableStateOf(false) }
@@ -210,7 +210,8 @@ fun FridgeScreen(
 private fun FridgeItemCard(item: FridgeItem, onClick: () -> Unit) {
     val daysLeft = item.expiryDate?.let { dateStr ->
         runCatching {
-            val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            val today = Instant.fromEpochMilliseconds(kotlin.time.Clock.System.now().toEpochMilliseconds())
+                .toLocalDateTime(TimeZone.currentSystemDefault()).date
             today.daysUntil(LocalDate.parse(dateStr))
         }.getOrNull()
     }

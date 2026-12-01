@@ -67,7 +67,7 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShoppingListScreen() {
-    val vm: ShoppingListViewModel = viewModel()
+    val vm: ShoppingListViewModel = viewModel { ShoppingListViewModel() }
     val items by vm.items.collectAsState()
     val hasChecked = items.any { it.isChecked }
     var showAddSheet by remember { mutableStateOf(false) }

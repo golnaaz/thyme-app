@@ -1,12 +1,12 @@
 package com.golnaz.fridgelist.domain.service
 
-import kotlinx.datetime.Clock
 import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 
-class ShelfLifeService(private val clock: Clock = Clock.System) {
+class ShelfLifeService(private val clock: kotlin.time.Clock = kotlin.time.Clock.System) {
 
     fun suggestShelfLifeDays(categoryTags: List<String>): Int {
         val tags = categoryTags.map { it.lowercase() }
@@ -25,7 +25,8 @@ class ShelfLifeService(private val clock: Clock = Clock.System) {
 
     fun suggestExpiryDate(categoryTags: List<String>): String {
         val days = suggestShelfLifeDays(categoryTags)
-        val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        val today = Instant.fromEpochMilliseconds(clock.now().toEpochMilliseconds())
+            .toLocalDateTime(TimeZone.currentSystemDefault()).date
         return (today + DatePeriod(days = days)).toString()
     }
 

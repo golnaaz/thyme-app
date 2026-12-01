@@ -59,7 +59,7 @@ fun NameSearchScreen(
     onManualEntry: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val viewModel: NameSearchViewModel = viewModel()
+    val viewModel: NameSearchViewModel = viewModel { NameSearchViewModel() }
     val uiState by viewModel.uiState.collectAsState()
     val query by viewModel.query.collectAsState()
 

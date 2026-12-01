@@ -36,10 +36,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AddItemConfirmScreen(
     barcode: String,
+    sessionId: Int = 0,
     onSaved: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val viewModel: AddItemViewModel = key(barcode) { viewModel { AddItemViewModel(barcode) } }
+    val viewModel: AddItemViewModel = viewModel(key = sessionId.toString()) { AddItemViewModel(barcode) }
     val uiState by viewModel.uiState.collectAsState()
 
     LaunchedEffect(uiState) {

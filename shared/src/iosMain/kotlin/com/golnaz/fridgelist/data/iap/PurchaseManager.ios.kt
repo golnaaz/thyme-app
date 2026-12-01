@@ -10,9 +10,7 @@ import platform.StoreKit.SKPayment
 import platform.StoreKit.SKPaymentQueue
 import platform.StoreKit.SKPaymentTransaction
 import platform.StoreKit.SKPaymentTransactionObserverProtocol
-import platform.StoreKit.SKPaymentTransactionStateFailed
-import platform.StoreKit.SKPaymentTransactionStatePurchased
-import platform.StoreKit.SKPaymentTransactionStateRestored
+import platform.StoreKit.SKPaymentTransactionState
 import platform.StoreKit.SKProduct
 import platform.StoreKit.SKProductsRequest
 import platform.StoreKit.SKProductsRequestDelegateProtocol
@@ -99,14 +97,14 @@ actual class PurchaseManager :
         val transactions = updatedTransactions as List<SKPaymentTransaction>
         transactions.forEach { transaction ->
             when (transaction.transactionState) {
-                SKPaymentTransactionStatePurchased, SKPaymentTransactionStateRestored -> {
+                SKPaymentTransactionState.SKPaymentTransactionStatePurchased, SKPaymentTransactionState.SKPaymentTransactionStateRestored -> {
                     if (transaction.payment.productIdentifier == PRODUCT_ID) {
                         queue.finishTransaction(transaction)
                         pendingPurchase?.complete(PurchaseResult.Success)
                         pendingPurchase = null
                     }
                 }
-                SKPaymentTransactionStateFailed -> {
+                SKPaymentTransactionState.SKPaymentTransactionStateFailed -> {
                     queue.finishTransaction(transaction)
                     val error = transaction.error
                     val result = if (error?.code == 2L) PurchaseResult.Cancelled // SKErrorPaymentCancelled

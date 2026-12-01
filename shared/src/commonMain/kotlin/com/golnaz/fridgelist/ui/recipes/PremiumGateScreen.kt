@@ -49,7 +49,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PremiumGateScreen() {
-    val viewModel: PremiumGateViewModel = viewModel()
+    val viewModel: PremiumGateViewModel = viewModel { PremiumGateViewModel() }
     val uiState by viewModel.uiState.collectAsState()
 
     if (uiState is PremiumGateUiState.Error) {

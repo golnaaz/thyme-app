@@ -38,7 +38,7 @@ private sealed class AppScreen {
     object Main : AppScreen()
     object BarcodeScanner : AppScreen()
     object NameSearch : AppScreen()
-    data class AddItemConfirm(val barcode: String, val backTo: BackTarget) : AppScreen()
+    data class AddItemConfirm(val barcode: String, val backTo: BackTarget, val sessionId: Int = 0) : AppScreen()
     data class FridgeItemDetail(val itemId: Long) : AppScreen()
 
     enum class BackTarget { BarcodeScanner, NameSearch, Main }
@@ -48,27 +48,34 @@ private sealed class AppScreen {
 fun App() {
     ThymeTheme {
         var screen by remember { mutableStateOf<AppScreen>(AppScreen.Main) }
+        var addSessionCounter by remember { mutableIntStateOf(0) }
+
+        fun navigateToAdd(barcode: String, backTo: AppScreen.BackTarget) {
+            addSessionCounter++
+            screen = AppScreen.AddItemConfirm(barcode, backTo, addSessionCounter)
+        }
 
         when (val current = screen) {
             is AppScreen.BarcodeScanner -> BarcodeScanScreen(
                 onBarcodeScanned = { barcode ->
-                    screen = AppScreen.AddItemConfirm(barcode, AppScreen.BackTarget.BarcodeScanner)
+                    navigateToAdd(barcode, AppScreen.BackTarget.BarcodeScanner)
                 },
                 onBack = { screen = AppScreen.Main },
             )
 
             is AppScreen.NameSearch -> NameSearchScreen(
                 onProductSelected = { barcode ->
-                    screen = AppScreen.AddItemConfirm(barcode, AppScreen.BackTarget.NameSearch)
+                    navigateToAdd(barcode, AppScreen.BackTarget.NameSearch)
                 },
                 onManualEntry = {
-                    screen = AppScreen.AddItemConfirm("", AppScreen.BackTarget.NameSearch)
+                    navigateToAdd("", AppScreen.BackTarget.NameSearch)
                 },
                 onBack = { screen = AppScreen.Main },
             )
 
             is AppScreen.AddItemConfirm -> AddItemConfirmScreen(
                 barcode = current.barcode,
+                sessionId = current.sessionId,
                 onSaved = { screen = AppScreen.Main },
                 onBack = {
                     screen = when (current.backTo) {
@@ -88,7 +95,7 @@ fun App() {
                 onAddByBarcode = { screen = AppScreen.BarcodeScanner },
                 onAddByName = { screen = AppScreen.NameSearch },
                 onAddManually = {
-                    screen = AppScreen.AddItemConfirm("", AppScreen.BackTarget.Main)
+                    navigateToAdd("", AppScreen.BackTarget.Main)
                 },
                 onItemClick = { itemId -> screen = AppScreen.FridgeItemDetail(itemId) },
             )
@@ -104,7 +111,7 @@ private fun MainTabs(
     onItemClick: (Long) -> Unit,
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
-    val settingsViewModel: SettingsViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    val settingsViewModel: SettingsViewModel = androidx.lifecycle.viewmodel.compose.viewModel { SettingsViewModel() }
     val isPremium by settingsViewModel.settings.collectAsState()
 
     val pendingTab by AppNavigationBus.pendingTab.collectAsState()
@@ -153,7 +160,7 @@ private fun MainTabs(
                     onAddManually = onAddManually,
                     onItemClick = onItemClick,
                 )
-                1 -> if (isPremium.isPremium) RecipesScreen() else PremiumGateScreen()
+                1 -> /*if (isPremium.isPremium)*/ RecipesScreen() /*else PremiumGateScreen()*/
                 2 -> ShoppingListScreen()
                 3 -> SettingsScreen()
             }

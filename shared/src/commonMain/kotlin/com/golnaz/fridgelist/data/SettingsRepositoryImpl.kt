@@ -10,7 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -20,7 +20,8 @@ class SettingsRepositoryImpl(database: ThymeDatabase) : SettingsRepository {
     init {
         queries.insertDefaults()
         // Reset daily macros if the calendar date has changed since the last reset
-        val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+        val today = Instant.fromEpochMilliseconds(kotlin.time.Clock.System.now().toEpochMilliseconds())
+            .toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
         val current = queries.selectSettings().executeAsOneOrNull()
         if (current?.last_reset_date != today) {
             queries.resetDailyMacros(today)
@@ -61,7 +62,8 @@ class SettingsRepositoryImpl(database: ThymeDatabase) : SettingsRepository {
         carbs: Double,
         fat: Double,
     ) = withContext(Dispatchers.Default) {
-        val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+        val today = Instant.fromEpochMilliseconds(kotlin.time.Clock.System.now().toEpochMilliseconds())
+            .toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
         val current = queries.selectSettings().executeAsOneOrNull()
         if (current?.last_reset_date != today) {
             queries.resetDailyMacros(today)
