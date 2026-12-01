@@ -4,7 +4,7 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
-import kotlinx.datetime.todayIn
+import kotlinx.datetime.toLocalDateTime
 
 class ShelfLifeService(private val clock: Clock = Clock.System) {
 
@@ -25,7 +25,7 @@ class ShelfLifeService(private val clock: Clock = Clock.System) {
 
     fun suggestExpiryDate(categoryTags: List<String>): String {
         val days = suggestShelfLifeDays(categoryTags)
-        val today = clock.todayIn(TimeZone.currentSystemDefault())
+        val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
         return (today + DatePeriod(days = days)).toString()
     }
 

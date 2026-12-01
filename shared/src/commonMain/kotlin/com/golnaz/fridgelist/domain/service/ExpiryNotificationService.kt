@@ -5,14 +5,14 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.todayIn
+import kotlinx.datetime.toLocalDateTime
 
 class ExpiryNotificationService(
     private val clock: Clock = Clock.System,
     private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
 ) {
     fun findExpiringItems(items: List<FridgeItem>, daysThreshold: Int = 3): List<Pair<FridgeItem, Int>> {
-        val today = clock.todayIn(timeZone)
+        val today = clock.now().toLocalDateTime(timeZone).date
         return items.mapNotNull { item ->
             val expiryStr = item.expiryDate ?: return@mapNotNull null
             val expiry = try {
