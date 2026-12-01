@@ -75,6 +75,7 @@ internal data class SpoonacularRecipeInfo(
     val id: Long,
     val diets: List<String> = emptyList(),
     val nutrition: SpoonacularNutritionInfo? = null,
+    @SerialName("sourceUrl") val sourceUrl: String? = null,
 )
 
 @Serializable

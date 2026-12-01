@@ -37,6 +37,9 @@ class RecipesViewModel : ViewModel() {
     private val _snackbarMessage = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val snackbarMessage: SharedFlow<String> = _snackbarMessage.asSharedFlow()
 
+    private val _cookedIds = MutableStateFlow<Set<Long>>(emptySet())
+    val cookedIds: StateFlow<Set<Long>> = _cookedIds.asStateFlow()
+
     private var lastItems: List<FridgeItem> = emptyList()
     private var lastSettings: AppSettings = AppSettings()
 
@@ -62,6 +65,7 @@ class RecipesViewModel : ViewModel() {
     fun markRecipeCooked(recipe: RecipeSuggestion) {
         viewModelScope.launch {
             markRecipeCookedUseCase(recipe)
+            _cookedIds.value = _cookedIds.value + recipe.id
             _snackbarMessage.emit("Macros added to daily goal")
         }
     }

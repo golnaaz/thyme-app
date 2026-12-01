@@ -1,5 +1,6 @@
 package com.golnaz.fridgelist.ui.recipes
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,10 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
@@ -38,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -61,6 +65,7 @@ import org.jetbrains.compose.resources.stringResource
 fun RecipesScreen() {
     val vm: RecipesViewModel = viewModel()
     val uiState by vm.uiState.collectAsState()
+    val cookedIds by vm.cookedIds.collectAsState()
     val snackbarState = remember { SnackbarHostState() }
 
     LaunchedEffect(vm) {
@@ -129,6 +134,7 @@ fun RecipesScreen() {
                         items(state.suggestions, key = { it.id }) { recipe ->
                             RecipeCard(
                                 recipe = recipe,
+                                isCooked = recipe.id in cookedIds,
                                 onMissingIngredientTap = vm::addToShoppingList,
                                 onRecipeCooked = vm::markRecipeCooked,
                             )
@@ -142,12 +148,19 @@ fun RecipesScreen() {
 @Composable
 private fun RecipeCard(
     recipe: RecipeSuggestion,
+    isCooked: Boolean,
     onMissingIngredientTap: (String) -> Unit,
     onRecipeCooked: (RecipeSuggestion) -> Unit,
 ) {
+    val uriHandler = LocalUriHandler.current
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = recipe.sourceUrl?.let {
+                    Modifier.clickable { uriHandler.openUri(it) }
+                } ?: Modifier,
+            ) {
                 AsyncImage(
                     model = recipe.imageUrl,
                     contentDescription = null,
@@ -206,10 +219,20 @@ private fun RecipeCard(
                 HorizontalDivider()
                 Spacer(Modifier.height(8.dp))
                 FilledTonalButton(
-                    onClick = { onRecipeCooked(recipe) },
+                    onClick = { if (!isCooked) onRecipeCooked(recipe) },
                     modifier = Modifier.fillMaxWidth(),
+                    colors = if (isCooked) androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ) else androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(),
                 ) {
-                    Text(stringResource(Res.string.recipe_cooked))
+                    if (isCooked) {
+                        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Macros logged")
+                    } else {
+                        Text(stringResource(Res.string.recipe_cooked))
+                    }
                 }
             }
         }

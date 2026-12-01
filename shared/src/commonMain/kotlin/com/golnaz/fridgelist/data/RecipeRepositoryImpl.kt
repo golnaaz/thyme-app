@@ -31,6 +31,7 @@ class RecipeRepositoryImpl(private val api: SpoonacularApi) : RecipeRepository {
                     id = basic.id,
                     title = basic.title,
                     imageUrl = basic.image,
+                    sourceUrl = infoMap[basic.id]?.sourceUrl,
                     usedIngredients = basic.usedIngredients.map { it.name },
                     missedIngredients = basic.missedIngredients.map { it.name },
                     calories = nutrients.firstOrNull { it.name == "Calories" }?.amount,
