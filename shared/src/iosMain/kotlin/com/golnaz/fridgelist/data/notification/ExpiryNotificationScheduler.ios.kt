@@ -61,23 +61,29 @@ actual class ExpiryNotificationScheduler {
                 else -> "${item.name} läuft in $daysRemaining Tagen ab."
             }
 
-            val content = UNMutableNotificationContent()
-            content.sound = UNNotificationSound.defaultSound()
-
             val recipeTitle = spoonacularApi?.findByIngredients(
                 ingredients = listOf(item.name),
                 maxMissing = 5,
                 number = 1,
             )?.firstOrNull()?.title
 
+            val notifTitle: String
+            val notifBody: String
             if (recipeTitle != null) {
-                content.title = "Thyme — Rezeptvorschlag"
-                content.body = "$baseBody Probier: $recipeTitle"
-                @Suppress("UNCHECKED_CAST")
-                content.userInfo = mapOf("open_tab" to 1) as Map<Any?, *>
+                notifTitle = "Thyme — Rezeptvorschlag"
+                notifBody = "$baseBody Probier: $recipeTitle"
             } else {
-                content.title = "Thyme"
-                content.body = baseBody
+                notifTitle = "Thyme"
+                notifBody = baseBody
+            }
+
+            val content = UNMutableNotificationContent()
+            content.setTitle(notifTitle)
+            content.setBody(notifBody)
+            content.setSound(UNNotificationSound.defaultSound())
+            if (recipeTitle != null) {
+                @Suppress("UNCHECKED_CAST")
+                content.setUserInfo(mapOf("open_tab" to 1) as Map<Any?, *>)
             }
 
             val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(10.0, false)
