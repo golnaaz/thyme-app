@@ -18,6 +18,7 @@ import com.golnaz.fridgelist.data.api.SpoonacularApi
 import com.golnaz.fridgelist.db.ThymeDatabase
 import com.golnaz.fridgelist.domain.model.FridgeItem
 import com.golnaz.fridgelist.domain.service.ExpiryNotificationService
+import com.golnaz.fridgelist.ui.emojiFor
 import kotlinx.coroutines.flow.first
 
 internal const val NOTIFICATION_CHANNEL_ID = "thyme_expiry"
@@ -61,11 +62,13 @@ class ExpiryCheckWorker(
                 ).firstOrNull()?.title
 
                 if (recipeTitle != null) {
+                    val emoji = emojiFor(item.name)
+                    val enhancedBody = "$emoji ${item.name} ${expiryText(daysRemaining)} — hier ist ein Rezept dafür: $recipeTitle"
                     val pendingIntent = deepLinkPendingIntent(item.id)
                     val notification = NotificationCompat.Builder(appContext, NOTIFICATION_CHANNEL_ID)
                         .setSmallIcon(android.R.drawable.ic_dialog_alert)
                         .setContentTitle("Thyme — Rezeptvorschlag")
-                        .setContentText("$baseBody Probier: $recipeTitle")
+                        .setContentText(enhancedBody)
                         .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                         .setAutoCancel(true)
                         .apply { if (pendingIntent != null) setContentIntent(pendingIntent) }
@@ -80,11 +83,14 @@ class ExpiryCheckWorker(
         return Result.success()
     }
 
-    private fun expiryBody(name: String, daysRemaining: Int) = when (daysRemaining) {
-        0 -> "$name läuft heute ab."
-        1 -> "$name läuft morgen ab."
-        else -> "$name läuft in $daysRemaining Tagen ab."
+    private fun expiryText(daysRemaining: Int) = when (daysRemaining) {
+        0 -> "läuft heute ab."
+        1 -> "läuft morgen ab."
+        else -> "läuft in $daysRemaining Tagen ab."
     }
+
+    private fun expiryBody(name: String, daysRemaining: Int) =
+        "$name ${expiryText(daysRemaining)}"
 
     private fun buildPlainNotification(body: String) =
         NotificationCompat.Builder(appContext, NOTIFICATION_CHANNEL_ID)

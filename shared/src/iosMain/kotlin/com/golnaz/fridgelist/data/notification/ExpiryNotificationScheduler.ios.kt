@@ -2,6 +2,7 @@ package com.golnaz.fridgelist.data.notification
 
 import com.golnaz.fridgelist.data.AppDependencies
 import com.golnaz.fridgelist.data.DatabaseDriverFactory
+import com.golnaz.fridgelist.ui.emojiFor
 import com.golnaz.fridgelist.data.FridgeItemRepositoryImpl
 import com.golnaz.fridgelist.data.SettingsRepositoryImpl
 import com.golnaz.fridgelist.data.api.SpoonacularApi
@@ -55,10 +56,10 @@ actual class ExpiryNotificationScheduler {
         val spoonacularApi = if (isPremium && apiKey.isNotBlank()) SpoonacularApi(apiKey) else null
 
         expiring.forEach { (item, daysRemaining) ->
-            val baseBody = when (daysRemaining) {
-                0 -> "${item.name} läuft heute ab."
-                1 -> "${item.name} läuft morgen ab."
-                else -> "${item.name} läuft in $daysRemaining Tagen ab."
+            val expiryPhrase = when (daysRemaining) {
+                0 -> "läuft heute ab."
+                1 -> "läuft morgen ab."
+                else -> "läuft in $daysRemaining Tagen ab."
             }
 
             val recipeTitle = spoonacularApi?.findByIngredients(
@@ -71,10 +72,10 @@ actual class ExpiryNotificationScheduler {
             val notifBody: String
             if (recipeTitle != null) {
                 notifTitle = "Thyme — Rezeptvorschlag"
-                notifBody = "$baseBody Probier: $recipeTitle"
+                notifBody = "${emojiFor(item.name)} ${item.name} $expiryPhrase — hier ist ein Rezept dafür: $recipeTitle"
             } else {
                 notifTitle = "Thyme"
-                notifBody = baseBody
+                notifBody = "${item.name} $expiryPhrase"
             }
 
             val content = UNMutableNotificationContent()
